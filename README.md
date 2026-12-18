@@ -30,7 +30,7 @@ A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch ea
 | **Editor** | Draw your own maze with the mouse — walls, food, starts and every Sandbox cell. A wall that would cut off part of the maze is refused. Save it as `.txt`. |
 | **Tournament** | 10–100 games in a row on random mazes, with the average score, the capture rate and a table you can open game by game. |
 | **Replay** | Every game can be downloaded and scrubbed through tick by tick, with the same overlays. |
-| **Lobby** | Play with friends on their phones and laptops, right on the website — anywhere, not only on one Wi-Fi. Create a lobby, send the code or the invite link; the host picks who plays which side (a person or an agent), the maze and the rules. |
+| **Lobby** | Play with friends on their phones and laptops, right on the website — anywhere, not only on one Wi-Fi. The Lobby tab lists the open lobbies (search by code or host name) and you join with one click; or the host presses **Copy invite link**, and the friend opens it and presses one button. The host picks who plays which side (a person or an agent), the maze and the rules. |
 | **Your agent** | Upload an `agent_*.py` right on the page and watch it play. |
 | **EN / RU** | The whole interface in English and Russian. |
 
@@ -145,7 +145,7 @@ A board is a text file in `boards/`: `#` wall, `.` floor with a dot, a space for
 
 GitHub Pages serves only static files, so when the page finds no `python arena.py` behind it, it loads Python into the browser with [Pyodide](https://pyodide.org) (about 10 MB, once) and runs exactly the same arena code there: the engine, the agents, the Sandbox, the Tournament and the Lobby.
 
-**Lobby on the website.** The host's page plays the lobby's game with its own Python; the other players' browsers connect to it directly (WebRTC) and send the direction they hold. The free public [PeerJS](https://peerjs.com) service only introduces the browsers to each other by the lobby code — the game itself does not go through it. So the host keeps the tab open (and in front: browsers slow down hidden tabs). On a few strict networks (some offices and schools) a direct connection is not possible; then use `python arena.py --lan`.
+**Lobby on the website.** The host's page plays the lobby's game with its own Python; the other players' browsers connect to it directly (WebRTC) and send the direction they hold. The free public [PeerJS](https://peerjs.com) service only introduces the browsers to each other by the lobby code, and the list of open lobbies is a small notice (code, host name, number of players) that each host posts every few seconds on a free public MQTT broker ([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker), with [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/) as a spare) — the game itself goes through neither. Anyone can read that list, so do not put anything private in your name. So the host keeps the tab open (and in front: browsers slow down hidden tabs). On a few strict networks (some offices and schools) a direct connection is not possible; then use `python arena.py --lan`.
 
 <a name="project-structure"></a>
 <img src="docs/pixel/h_structure.png" width="393" height="45" alt="Project structure">
@@ -185,7 +185,7 @@ docs/               pictures for this page
 - **Редактор** — рисуйте свой лабиринт мышкой и играйте на нём.
 - **Турнир** — 10–100 партий подряд на случайных полях со статистикой.
 - **Повтор** — любую партию можно скачать и пересмотреть по тикам.
-- **Лобби** — игра с друзьями прямо на сайте, с телефона или ноутбука и откуда угодно: создайте лобби и отправьте код или ссылку-приглашение. Хост выбирает, кто за кого играет, поле и правила, и держит вкладку открытой: игра идёт в его браузере.
+- **Лобби** — игра с друзьями прямо на сайте, с телефона или ноутбука и откуда угодно: во вкладке видно список открытых лобби (с поиском по коду и имени хоста), вход — одним нажатием; или хост жмёт «Скопировать приглашение», а друг открывает ссылку и жмёт одну кнопку. Хост выбирает, кто за кого играет, поле и правила, и держит вкладку открытой: игра идёт в его браузере.
 - **Свой агент** — загрузите `agent_*.py` прямо на странице.
 
 Запуск на компьютере: `python arena.py` (Python 3.10+, без установки пакетов).

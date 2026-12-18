@@ -107,6 +107,9 @@
   .upload::before { content:"[ "; color:var(--muted); } .upload::after { content:" ]"; color:var(--muted); }
   .upload:hover { background:var(--text); color:var(--bg); }
   body.in-browser .upload { display:inline-block; }
+  .netonly { display:none; } body.in-browser .netonly { display:inline-block; }
+  #lCode { width:150px !important; }
+  .lbreak { flex-basis:100%; height:0; } #lList { display:inline-flex; flex-wrap:wrap; gap:6px; }
   ::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-thumb { background:var(--line-strong); } ::-webkit-scrollbar-track { background:var(--card); }
 </style>
 </head>
@@ -156,14 +159,15 @@
 </div>
 <div class="topbar hidden" id="lobbyBar">
   <div class="group" id="lOut">
+    <button class="primary hidden" id="btnInvited" onclick="lobbyJoin(this.dataset.code)"></button>
     <label data-i18n="lName">Name</label><input type="text" id="lName" maxlength="20">
     <button class="primary" onclick="lobbyCreate()" data-i18n="lCreate">Create lobby</button>
-    <label data-i18n="lCodeL">Code</label><input type="text" id="lCode" maxlength="4">
+    <label data-i18n="lCodeL">Code</label><input type="text" id="lCode" maxlength="20" placeholder="code / host">
     <button onclick="lobbyJoin()" data-i18n="lJoin">Join</button>
-    <span id="lList"></span>
+    <span class="lbreak"></span><label data-i18n="lOpenL">Open lobbies</label><span id="lList"></span>
   </div>
   <div class="group hidden" id="lIn">
-    <label data-i18n="lLobby">Lobby</label><span class="lcode" id="lCodeShow"></span><span class="small" id="lPlayers"></span>
+    <label data-i18n="lLobby">Lobby</label><span class="lcode" id="lCodeShow"></span><span class="small" id="lPlayers"></span><button class="netonly primary" id="btnInvite" onclick="copyInvite()" data-i18n="lCopyInvite">Copy invite link</button>
   </div>
   <div class="group hidden lhost" id="lBoardG"><label data-i18n="board">Board</label><span id="lBoardChips"></span></div>
   <div class="group hidden lhost" id="lVarG"><label data-i18n="variant">Variant</label><span id="lVarChips"></span></div>
@@ -235,10 +239,13 @@ const I18N = {
     pyLoading:'loading Python in your browser…', pyLoadingHint:'First visit: Python (about 10 MB) is loading into this page. Then the arena runs right here, no install.',
     uploadAgent:'+ your agent .py', agentAdded:'agent “{a}” added', lobbyNeedsServer:'',
     lOnline:'Online lobby: create one and send friends the code or the invite link — they can be anywhere, on a phone or a laptop. The game runs in the host\'s browser, so the host keeps this tab open.',
-    lInvite:'Invite link (click to copy): {u}', lCopied:'link copied', lConnecting:'connecting…',
+    lInvite:'Invite link: {u}', lCopied:'copied!', lConnecting:'connecting…', lCopyInvite:'Copy invite link',
+    lCopiedHint:'Invite link copied — send it to a friend: {u}', lCopyManual:'Copy this invite link:', lShareText:'Join my PACCORE lobby {c}',
+    lJoinInvited:'Join lobby {c}', lOpenL:'Open lobbies', lSearchPh:'code or host', lCount:'{n} in', lPlaying:'playing', lWaiting:'waiting',
+    lNoLobbies:'no open lobbies yet — create one', lNoMatch:'nothing matches', lListLoading:'looking for lobbies…',
     lNetFail:'Could not reach the online lobby service. Check the internet connection and try again.',
     lNoHost:'No open lobby with the code {c}. Check the code; the host must keep the page open.',
-    lInvited:'You are invited to lobby {c}: type your name and press Join.',
+    lInvited:'You are invited to lobby {c}: press the button to join (you can change your name first).',
     title:'PACCORE', tabPlay:'Play', tabReplay:'Replay', board:'Board', fog:'Fog', speed:'Speed', msTick:'ms/tick',
     start:'Start', pause:'Pause', resume:'Resume', download:'Download replay', play:'Play', openFiles:'open replay files',
     pacman:'Runner', ghost:'Ghost', tick:'Tick', status:'Status', food:'Food', faults:'Faults R / G',
@@ -289,10 +296,13 @@ const I18N = {
     pyLoading:'загрузка Python в браузер…', pyLoadingHint:'Первый запуск: в страницу загружается Python (около 10 МБ). Потом арена работает прямо здесь, без установки.',
     uploadAgent:'+ свой агент .py', agentAdded:'агент «{a}» добавлен', lobbyNeedsServer:'',
     lOnline:'Онлайн-лобби: создайте его и отправьте друзьям код или ссылку-приглашение — они могут быть где угодно, с телефона или ноутбука. Игра идёт в браузере хоста, поэтому хост не закрывает эту вкладку.',
-    lInvite:'Ссылка-приглашение (нажмите, чтобы скопировать): {u}', lCopied:'ссылка скопирована', lConnecting:'подключение…',
+    lInvite:'Ссылка-приглашение: {u}', lCopied:'скопировано!', lConnecting:'подключение…', lCopyInvite:'Скопировать приглашение',
+    lCopiedHint:'Ссылка скопирована — отправьте её другу: {u}', lCopyManual:'Скопируйте ссылку-приглашение:', lShareText:'Заходи в моё лобби PACCORE {c}',
+    lJoinInvited:'Войти в лобби {c}', lOpenL:'Открытые лобби', lSearchPh:'код или хост', lCount:'{n} чел.', lPlaying:'идёт игра', lWaiting:'ждут',
+    lNoLobbies:'открытых лобби пока нет — создайте своё', lNoMatch:'ничего не найдено', lListLoading:'ищем лобби…',
     lNetFail:'Не удалось связаться с онлайн-сервисом лобби. Проверьте интернет и попробуйте ещё раз.',
     lNoHost:'Нет открытого лобби с кодом {c}. Проверьте код; хост должен держать страницу открытой.',
-    lInvited:'Вас пригласили в лобби {c}: впишите имя и нажмите «Войти».',
+    lInvited:'Вас пригласили в лобби {c}: нажмите кнопку, чтобы войти (имя можно поменять заранее).',
     title:'PACCORE', tabPlay:'Игра', tabReplay:'Повтор', board:'Поле', fog:'Туман', speed:'Скорость', msTick:'мс/тик',
     start:'Старт', pause:'Пауза', resume:'Дальше', download:'Скачать повтор', play:'Играть', openFiles:'открыть файлы повторов',
     pacman:'Бегун', ghost:'Призрак', tick:'Тик', status:'Статус', food:'Еда', faults:'Ошибки R / G',
@@ -895,7 +905,7 @@ async function uploadAgent(file) {
 // introduces them to each other, by the lobby code; the game itself never goes through it.
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const PEER_PREFIX = 'paccore-lobby-';
-const net = {peer: null, conn: null, remote: false, pending: new Map(), seq: 0};
+const net = {peer: null, conn: null, remote: false, pending: new Map(), seq: 0, misses: 0};
 function peerOptions() {        // ?peerhost=&peerport= points at another PeerJS server (for testing)
   const q = new URLSearchParams(location.search);
   return q.get('peerhost') ? {host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: '/', secure: q.get('peersecure') === '1'} : {};
@@ -906,6 +916,7 @@ function loadPeerJS() {
   return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('peerjs')); document.head.appendChild(sc); });
 }
 function netClose() {
+  dirHostStop();
   for (const p of net.pending.values()) p.fail(new Error('closed'));
   net.pending.clear();
   if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
@@ -944,24 +955,137 @@ async function guestConnect(code) {           // a guest: send every lobby reque
     conn.on('error', err => { clearTimeout(tm); fail(err); });
     peer.on('error', err => { clearTimeout(tm); fail(err); });
   });
-  conn.on('data', m => { const p = m && net.pending.get(m.id); if (p) { net.pending.delete(m.id); p.ok(m.res); } });
-  conn.on('close', () => { netClose(); if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } } });
+  conn.on('data', m => { const p = m && net.pending.get(m.id); if (p) { net.pending.delete(m.id); net.misses = 0; p.ok(m.res); } });
+  conn.on('close', netLost);
   net.conn = conn; net.remote = true;
+}
+function netLost() {                          // the host closed the page or the connection died
+  netClose();
+  if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } }
 }
 function remoteCall(method, path, body) {
   return new Promise((ok, fail) => {
     if (!net.conn) return fail(new Error('no host'));
     const id = ++net.seq; net.pending.set(id, {ok, fail});
     net.conn.send({id, method, path, body});
-    setTimeout(() => { const p = net.pending.get(id); if (p) { net.pending.delete(id); p.fail(new Error('timeout')); } }, 8000);
+    setTimeout(() => {
+      const p = net.pending.get(id); if (!p) return;
+      net.pending.delete(id); p.fail(new Error('timeout'));
+      if (++net.misses >= 2 && net.remote) netLost();          // two unanswered requests in a row: the host is gone
+    }, 3500);
   });
 }
 function inviteLink(code) { return location.origin + location.pathname + '?lobby=' + code; }
-function netAutoJoin() {                       // opened from an invite link: go to the lobby tab
-  const code = (new URLSearchParams(location.search).get('lobby') || '').toUpperCase().replace(/[^A-Z]/g, '');
-  if (!code) return;
-  setMode('lobby'); $('lCode').value = code; setHint('lInvited', {c: code}, 'hint need');
+function netAutoJoin() {                       // opened from an invite link: one button to join
+  const code = (new URLSearchParams(location.search).get('lobby') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (code.length !== 4) return;
+  setMode('lobby');
+  const b = $('btnInvited'); b.dataset.code = code; b.textContent = t('lJoinInvited', {c: code}); b.classList.remove('hidden');
+  setHint('lInvited', {c: code}, 'hint need');
 }
+async function copyInvite() {                  // one button: the phone's share sheet, or the clipboard
+  if (!lob.st) return;
+  const url = inviteLink(lob.st.code);
+  if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    try { await navigator.share({title: 'PACCORE', text: t('lShareText', {c: lob.st.code}), url}); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    const btn = $('btnInvite'); btn.textContent = t('lCopied'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = t('lCopyInvite'); }, 2000);
+  }
+  catch (e) { window.prompt(t('lCopyManual'), url); }
+}
+
+// The list of open lobbies. With no server of our own, every host announces its lobby on a free
+// public MQTT broker (a notice board: a few bytes every 5 s), and the Lobby tab reads that board.
+// Two brokers, in case one is down. The game itself still goes browser to browser.
+const MQTT_JS = 'https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const DIR_TOPIC = 'paccore/v1/lobbies/';
+const lobbyDir = {clients: [], loading: null, seen: new Map(), host: [], topic: null, last: '', lastAt: 0};
+function brokerUrls() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : BROKERS; }
+function loadMQTT() {
+  if (window.mqtt) return Promise.resolve();
+  const src = new URLSearchParams(location.search).get('mqttjs') || MQTT_JS;
+  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('mqtt')); document.head.appendChild(sc); });
+}
+function mqttClient(url, extra) {
+  const c = mqtt.connect(url, Object.assign({protocolVersion: 4, clean: true, connectTimeout: 8000, reconnectPeriod: 5000,
+                                             clientId: 'paccore_' + Math.random().toString(16).slice(2, 12)}, extra || {}));
+  c.on('error', () => {});
+  return c;
+}
+function dirListen() {
+  if (lobbyDir.clients.length || lobbyDir.loading) return;
+  lobbyDir.loading = loadMQTT().then(() => {
+    for (const url of brokerUrls()) {
+      const c = mqttClient(url);
+      c.on('connect', () => c.subscribe(DIR_TOPIC + '+'));
+      c.on('message', (topic, payload, packet) => dirMessage(topic, payload, packet));
+      lobbyDir.clients.push(c);
+    }
+  }).catch(() => {}).finally(() => { lobbyDir.loading = null; });
+}
+function dirMessage(topic, payload, packet) {
+  const code = topic.slice(DIR_TOPIC.length);
+  if (!/^[A-Z]{4}$/.test(code)) return;
+  const text = payload.toString();
+  if (!text) { lobbyDir.seen.delete(code); renderNetList(); return; }      // the host closed it
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || m.code !== code || typeof m.t !== 'number') return;
+  if (packet && packet.retain && Math.abs(Date.now() - m.t) > 45000) return;   // an old notice left behind
+  lobbyDir.seen.set(code, {code, host: String(m.host || '').slice(0, 20), players: Math.max(1, Math.min(9, m.players | 0)),
+                           running: !!m.running, board: String(m.board || '').slice(0, 24), rules: m.rules === 'sandbox' ? 'sandbox' : 'normal', got: Date.now()});
+  renderNetList();
+}
+function renderNetList() {
+  if (mode !== 'lobby' || lob.code) return;
+  const h = $('lList'), f = ($('lCode').value || '').trim().toUpperCase(), now = Date.now();
+  for (const [k, l] of lobbyDir.seen) if (now - l.got > 15000) lobbyDir.seen.delete(k);     // no heartbeat for 15 s: gone
+  const all = [...lobbyDir.seen.values()].sort((a, b) => a.code < b.code ? -1 : 1);
+  const items = all.filter(l => !f || l.code.includes(f) || l.host.toUpperCase().includes(f));
+  h.innerHTML = '';
+  if (!items.length) {
+    const sp = document.createElement('span'); sp.className = 'small';
+    sp.textContent = t(all.length ? 'lNoMatch' : (lobbyDir.clients.some(c => c.connected) ? 'lNoLobbies' : 'lListLoading'));
+    h.appendChild(sp); return;
+  }
+  for (const it of items) {
+    const b = document.createElement('button'); b.className = 'chip';
+    b.textContent = `${it.code} · ${it.host} · ${t('lCount', {n: it.players})} · ${it.board}${it.rules === 'sandbox' ? ' · ' + t('rulesSand') : ''} · ${t(it.running ? 'lPlaying' : 'lWaiting')}`;
+    b.onclick = () => lobbyJoin(it.code);
+    h.appendChild(b);
+  }
+}
+function dirHostStart(code) {                  // the host: put the lobby on the board, take it off when we go
+  dirHostStop();
+  return loadMQTT().then(() => {
+    const topic = DIR_TOPIC + code; lobbyDir.topic = topic;
+    for (const url of brokerUrls()) {
+      const c = mqttClient(url, {will: {topic, payload: '', retain: true, qos: 0}});
+      c.on('connect', () => dirAnnounce(true));
+      lobbyDir.host.push(c);
+    }
+  }).catch(() => {});
+}
+function dirAnnounce(force) {
+  const st = lob.st;
+  if (!lobbyDir.topic || !st || st.host !== lob.player) return;
+  const host = st.players.find(p => p.id === st.host);
+  const info = JSON.stringify({code: st.code, host: host ? host.name : '', players: st.players.length, running: !!st.running,
+                               board: st.settings.board, rules: st.settings.rules});
+  const now = Date.now();
+  if (!force && info === lobbyDir.last && now - lobbyDir.lastAt < 5000) return;
+  lobbyDir.last = info; lobbyDir.lastAt = now;
+  const msg = info.slice(0, -1) + ',"t":' + now + '}';
+  for (const c of lobbyDir.host) if (c.connected) c.publish(lobbyDir.topic, msg, {retain: true, qos: 0});
+}
+function dirHostStop() {
+  for (const c of lobbyDir.host) { try { if (c.connected && lobbyDir.topic) c.publish(lobbyDir.topic, '', {retain: true, qos: 0}); c.end(false); } catch (e) {} }
+  lobbyDir.host = []; lobbyDir.topic = null; lobbyDir.last = '';
+}
+window.addEventListener('pagehide', () => { dirHostStop(); if (net.peer) { try { net.peer.destroy(); } catch (e) {} } });
 async function api(path, body) {
   if (pyCall && net.remote && path.startsWith('/api/lobby/') && !path.startsWith('/api/lobby/list'))
     return JSON.parse(await remoteCall(body ? 'POST' : 'GET', path, body ? JSON.stringify(body) : ''));
@@ -1454,7 +1578,7 @@ async function lobbyCreate() {
         if (e && e.type === 'unavailable-id') continue;          // that code is taken online: try another
         setHint('lNetFail', {}, 'hint need'); return; }
     }
-    lob.code = r.code; lob.player = r.player; lobbyEnter(); return;
+    lob.code = r.code; lob.player = r.player; lobbyEnter(); if (pyCall) dirHostStart(r.code); return;
   }
 }
 async function lobbyJoin(code) {
@@ -1470,7 +1594,7 @@ function lobbyEnter() { lob.boardSeq = -1; lob.since = 0; lob.st = null; lobbySa
 async function lobbyLeave() {
   if (lob.code) await api('/api/lobby/leave', {code: lob.code, player: lob.player}).catch(() => {});
   lob.code = lob.player = lob.st = null; lobbySave(); if (lob.timer) clearTimeout(lob.timer);
-  if (pyCall) netClose();
+  if (pyCall) netClose(); $('btnInvited').classList.add('hidden');
   view = null; board = null; draw(); renderLobby(); lobbyListPoll();
 }
 async function lobbyAct(action) { if (lob.code) await api('/api/lobby/' + action, {code: lob.code, player: lob.player}); }
@@ -1506,16 +1630,20 @@ async function lobbyPoll() {
 async function lobbyListPoll() {
   if (lob.listTimer) clearTimeout(lob.listTimer);
   if (mode !== 'lobby' || lob.code || !server) return;
+  if (pyCall) { dirListen(); renderNetList(); lob.listTimer = setTimeout(lobbyListPoll, 1000); return; }
   try {
     const items = await api('/api/lobby/list');
     const h = $('lList'); h.innerHTML = '';
-    items.forEach(it => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = `${it.code} · ${it.host} (${it.players})`; b.onclick = () => lobbyJoin(it.code); h.appendChild(b); });
+    const f = ($('lCode').value || '').trim().toUpperCase();
+    if (!items.length) { const sp = document.createElement('span'); sp.className = 'small'; sp.textContent = t('lNoLobbies'); h.appendChild(sp); }
+    items.filter(it => !f || it.code.includes(f) || String(it.host).toUpperCase().includes(f)).forEach(it => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = `${it.code} · ${it.host} (${it.players})`; b.onclick = () => lobbyJoin(it.code); h.appendChild(b); });
   } catch (e) {}
   lob.listTimer = setTimeout(lobbyListPoll, 1500);
 }
 function renderLobby() {
   if (mode !== 'lobby') return;
   const st = lob.st, inLobby = !!(lob.code && st), host = inLobby && st.host === lob.player;
+  $('lCode').placeholder = t('lSearchPh');
   try { if (!$('lName').value) $('lName').value = localStorage.getItem('arenaName') || ''; } catch (e) {}
   $('lOut').classList.toggle('hidden', inLobby); $('lIn').classList.toggle('hidden', !inLobby); $('lBtns').classList.toggle('hidden', !inLobby);
   document.querySelectorAll('#lobbyBar .lhost').forEach(el => el.classList.toggle('hidden', !host));
@@ -1527,6 +1655,7 @@ function renderLobby() {
     setHint('hintLobby'); $('dpad').classList.add('hidden'); return;
   }
   const S = st.settings;
+  if (pyCall && host) dirAnnounce(false);
   $('lCodeShow').textContent = st.code;
   $('lPlayers').textContent = ' ' + t('lPlayers', {p: st.players.map(p => p.name + (p.id === st.host ? ' ★' : '') + (p.id === lob.player ? ' ' + t('lYou') : '')).join(', ')});
   const people = st.players.map(p => ({value: 'p:' + p.id, label: p.name + (p.id === lob.player ? ' ' + t('lYou') : ''), tag: p.id === st.host ? t('lHostTag') : t('lPlayerTag')}));
@@ -1580,6 +1709,7 @@ window.addEventListener('blur', () => { lob.held = []; lobbySend(); });
 })();
 
 $('agentFile').addEventListener('change', ev => uploadAgent(ev.target.files[0]));
+$('lCode').addEventListener('input', () => lobbyListPoll());
 $('lLan').addEventListener('click', () => { if (pyCall && lob.st && lob.st.host === lob.player && navigator.clipboard) navigator.clipboard.writeText(inviteLink(lob.st.code)).then(() => { $('serverNote').textContent = t('lCopied'); }).catch(() => {}); });
 applyLang();
 init();
