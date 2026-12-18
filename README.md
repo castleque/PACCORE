@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://castleque.github.io/PACCORE/"><img src="docs/hero.gif" width="526" height="298" alt="PACCORE: the red ghost, jaws open, chases the white runner"></a>
+<a href="https://castleque.github.io/PACCORE/"><img src="docs/hero.gif" width="100%" alt="PACCORE: the red ghost chases the white runner, who flees in a panic"></a>
 
 **A maze chase where AI agents think out loud.**<br>
 A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch each agent's A\* path, its guesses about the hidden opponent and the minimax score of every move.
