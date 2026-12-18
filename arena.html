@@ -1236,17 +1236,51 @@ function portalImage(digit, frame) {
 const PORTAL_SPARKS = [];
 for (let r = SWIRL_ROWS; r < PORTAL.length; r++) for (let c = 0; c < PORTAL[r].length; c++)
   if (PORTAL[r][c] !== '.') PORTAL_SPARKS.push([Math.floor(r - SWIRL_CY + PORTAL_N / 2), Math.floor(c - SWIRL_CX + PORTAL_N / 2), PORTAL[r][c]]);
+// The portal: a gate of dark "obsidian" blocks with a violet haze shimmering inside, in the spirit
+// of a nether portal (our own drawing). 16 x 16 pixels, animated frame by frame: the haze drifts
+// and churns, single pixels flare up, sparks drift out. Pairs 2 and 3 get other hues.
+const NP_N = 16, NP_FRAMES = 24, NP_FPS = 10;
+const NP_HAZE = ['#2A0A4A', '#4B1585', '#6C24C2', '#8E3FF0', '#B67CFF', '#E2C6FF'];
+const NP_STONE = ['#0E0816', '#1A1126', '#251838', '#3A2752'];
+const npCache = {};
+function npHash(a, b) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function npFrame(digit, f) {
+  const k = digit + ':' + f;
+  if (npCache[k]) return npCache[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = NP_N;
+  const ctx = cv.getContext('2d'), hue = PORTAL_HUE[digit] || 0, ph = f / NP_FRAMES * Math.PI * 2;
+  for (let y = 0; y < NP_N; y++) for (let x = 0; x < NP_N; x++) {
+    const edge = x < 2 || y < 2 || x >= NP_N - 2 || y >= NP_N - 2;
+    let col;
+    if (edge) {                                   // the frame: obsidian blocks of 4 x 4 with speckles
+      const bx = Math.floor(x / 4), by = Math.floor(y / 4), n = npHash(x * 7 + bx, y * 13 + by);
+      col = NP_STONE[n < .55 ? 0 : n < .82 ? 1 : n < .95 ? 2 : 3];
+      if ((x % 4 === 0 || y % 4 === 0) && n < .5) col = NP_STONE[1];
+    } else {                                      // the haze: two waves drifting, plus a little noise
+      const v = Math.sin(x * .55 + y * .25 + ph) + Math.sin(y * .7 - x * .3 - ph * 2) * .8
+              + Math.sin((x + y) * .35 + ph * 3) * .5 + (npHash(x + f * 31, y + f * 17) - .5) * .9;
+      let i = Math.max(0, Math.min(NP_HAZE.length - 1, Math.floor((v + 2.4) / 4.8 * NP_HAZE.length)));
+      if (npHash(x * 3 + f, y * 5 - f) > .985) i = NP_HAZE.length - 1;           // a pixel flares up
+      col = hue ? hueShift(NP_HAZE[i], hue) : NP_HAZE[i];
+    }
+    ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1);
+  }
+  return (npCache[k] = cv);
+}
 function drawPortal(ctx, x, y, cell, now, digit) {
-  const tick = Math.floor(now * PORTAL_FPS);
-  const frame = ((digit === '2' ? -tick : tick) % PORTAL_FRAMES + PORTAL_FRAMES) % PORTAL_FRAMES;
-  const s = cell / PORTAL_N;
+  const f = Math.floor(now * NP_FPS) % NP_FRAMES;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(portalImage(digit, frame), x, y, cell, cell);
-  PORTAL_SPARKS.forEach(([r, c, ch], i) => {
-    if ((Math.floor(now * 4) + i * 2) % 5 === 0) return;
-    ctx.fillStyle = PORTAL_COLORS[ch];
-    ctx.fillRect(Math.round(x + c * s), Math.round(y + r * s), Math.max(1, Math.round(s)), Math.max(1, Math.round(s)));
-  });
+  ctx.drawImage(npFrame(digit, f), x, y, cell, cell);
+  // sparks: a few light pixels rise out of the gate and fade
+  const s = Math.max(1, Math.round(cell / NP_N)), hue = PORTAL_HUE[digit] || 0;
+  for (let i = 0; i < 3; i++) {
+    const life = (now * .8 + i / 3) % 1, px = 3 + Math.floor(npHash(i, Math.floor(now * .8 + i / 3)) * 10);
+    const py = NP_N - 3 - Math.floor(life * 11);
+    ctx.globalAlpha = 1 - life;
+    ctx.fillStyle = hue ? hueShift('#E2C6FF', hue) : '#E2C6FF';
+    ctx.fillRect(Math.round(x + px * cell / NP_N), Math.round(y + py * cell / NP_N), s, s);
+  }
+  ctx.globalAlpha = 1;
 }
 function sandFromBoard(b) {
   if (!b || !b.sand) return null;
@@ -1605,7 +1639,7 @@ function remoteCall(method, path, body) {
 }
 function netLost() {                                       // the host closed the page or the connection died
   netClose();
-  if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } }
+  if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { view = null; board = null; renderLobby(); setHint('lGone', {}, 'hint need'); lobbyListPoll(); } }
 }
 function netClose() {
   dirHostStop();
@@ -2323,7 +2357,7 @@ async function lobbyPoll() {
   if (!lob.code) return;
   try {
     const st = await api(`/api/lobby/state?code=${lob.code}&player=${lob.player}&board_seq=${lob.boardSeq}&since=${lob.since}`);
-    if (st.gone || (st.in === false)) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone'); } return; }
+    if (st.gone || (st.in === false)) { lob.code = lob.player = lob.st = null; lobbySave(); if (pyCall) netClose(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); lobbyListPoll(); } return; }
     const first = !lob.st || lob.st.board_seq !== st.board_seq;
     lob.st = st;
     if (mode === 'lobby') {
