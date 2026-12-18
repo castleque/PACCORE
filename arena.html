@@ -183,6 +183,12 @@
   .lname { color:var(--secondary); text-transform:uppercase; }
   #lPlayers { margin-bottom:10px; }
 
+  /* ---- the hover card ---- */
+  .pvtip { position:fixed; z-index:40; width:300px; background:var(--card); border:1px solid var(--line-strong); padding:10px; pointer-events:none; }
+  .pvtip canvas { width:278px; height:186px; }
+  .pvtip .ptl { color:var(--bright); text-transform:uppercase; margin-top:8px; }
+  .pvtip .ptd { color:var(--secondary); font-size:13px; line-height:18px; margin-top:2px; }
+  @media (hover: none) { .opt { -webkit-touch-callout:none; user-select:none; } }
   /* ---- the small window ---- */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
   .modalbox { background:var(--card); border:1px solid var(--line-strong); padding:18px; width:min(440px, 100%); }
@@ -352,6 +358,9 @@
   </section>
   <aside class="card pane gho"><h2 class="gho" data-i18n="ghost">Ghost</h2><div class="list" id="ghostList"></div></aside>
 </main>
+
+<!-- hovering a choice: a bigger live picture and what it does -->
+<div class="pvtip hidden" id="pvTip"><canvas class="pv" id="pvTipCanvas"></canvas><div class="ptl" id="pvTipTitle"></div><div class="ptd" id="pvTipDesc"></div></div>
 
 <!-- a small window: create a server, or type a lobby's password -->
 <div class="modal hidden" id="modal">
@@ -967,8 +976,48 @@ function pvDrawAll(force) {
   const p = $('setPanel'); if (!p || !p.open || document.hidden) return;
   const now = performance.now() / 1000;
   document.querySelectorAll('canvas.pv').forEach(cv => { if (cv.offsetParent !== null) { try { pvDraw(cv, now); } catch (e) {} } });
+  if (tip.opt) { try { pvDraw($('pvTipCanvas'), now); } catch (e) {} }
 }
 setInterval(pvDrawAll, 125);
+
+// ---- hover a choice (or hold it on a phone): a bigger picture with its description
+const tip = {el: null, opt: null, hold: null, held: false};
+function tipShow(opt, x, y) {
+  const cv = opt.querySelector('canvas.pv'); if (!cv) return;
+  const box = $('pvTip'), big = $('pvTipCanvas');
+  big.dataset.pv = cv.dataset.pv;
+  $('pvTipTitle').textContent = (opt.querySelector('.ol') || {}).textContent || '';
+  $('pvTipDesc').textContent = (opt.querySelector('.od') || {}).textContent || '';
+  box.classList.remove('hidden'); tip.opt = opt;
+  const r = opt.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  let left = r.right + 10; if (left + w > vw - 8) left = r.left - w - 10; if (left < 8) left = Math.max(8, Math.min(vw - w - 8, (x || r.left) - w / 2));
+  let top = r.top + r.height / 2 - h / 2; top = Math.max(8, Math.min(vh - h - 8, top));
+  if (left === Math.max(8, Math.min(vw - w - 8, (x || r.left) - w / 2)) && r.left - w - 10 < 8) top = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;
+  box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px';
+  try { pvDraw(big, performance.now() / 1000); } catch (e) {}
+}
+function tipHide() { $('pvTip').classList.add('hidden'); tip.opt = null; }
+document.addEventListener('mouseover', ev => {
+  if (!matchMedia('(hover: hover)').matches) return;
+  const opt = ev.target.closest && ev.target.closest('.opt');
+  if (opt && opt !== tip.opt) tipShow(opt, ev.clientX, ev.clientY);
+  else if (!opt && tip.opt) tipHide();
+});
+document.addEventListener('scroll', () => { if (tip.opt) tipHide(); }, true);
+document.addEventListener('pointerdown', ev => {               // a phone: hold a choice to see it
+  if (ev.pointerType !== 'touch') return;
+  const opt = ev.target.closest && ev.target.closest('.opt'); if (!opt) return;
+  tip.held = false; clearTimeout(tip.hold);
+  tip.hold = setTimeout(() => { tip.held = true; tipShow(opt, ev.clientX, ev.clientY); }, 380);
+});
+for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, ev => {
+  if (ev.pointerType !== 'touch') return;
+  clearTimeout(tip.hold); if (tip.opt) setTimeout(tipHide, 900);
+});
+document.addEventListener('click', ev => {                     // a hold is not a choice
+  if (tip.held && ev.target.closest && ev.target.closest('.opt')) { ev.stopPropagation(); ev.preventDefault(); tip.held = false; }
+}, true);
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.opt')) ev.preventDefault(); });
 
 // ---- a small window: create a server, or type a password
 function modalAsk(title, fields, okLabel, error) {
