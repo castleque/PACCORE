@@ -839,7 +839,7 @@ def main(argv=None):
     else:
         print("no free port"); return 1
     url = f"http://127.0.0.1:{port}/"
-    print(f"OptiCore Arena at {url}  (Ctrl+C to stop)")
+    print(f"PACCORE at {url}  (Ctrl+C to stop)")
     if args.lan:
         ip = lan_address()
         arena.lan_url = f"http://{ip}:{port}/" if ip else None

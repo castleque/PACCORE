@@ -1,27 +1,26 @@
 <div align="center">
 
-<img src="docs/icon.png" width="72" alt="">
-
-# OptiCore Arena
+<a href="https://castleque.github.io/PACCORE/"><img src="docs/hero.gif" width="526" height="298" alt="PACCORE: the red ghost, jaws open, chases the white runner"></a>
 
 **A maze chase where AI agents think out loud.**<br>
 A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch each agent's A\* path, its guesses about the hidden opponent and the minimax score of every move.
 
-[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20PLAY-in%20your%20browser-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](https://castleque.github.io/PACCORE/)
+<a href="https://castleque.github.io/PACCORE/"><img src="docs/pixel/b_play.png" width="326" height="30" alt="Play in your browser"></a>
 &nbsp;
-[![Python](https://img.shields.io/badge/python-3.10%2B-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](#run-it-on-your-computer)
+<a href="#run-it-on-your-computer"><img src="docs/pixel/b_python.png" width="206" height="30" alt="Python 3.10+"></a>
 &nbsp;
-[![No install](https://img.shields.io/badge/runs%20on-Pyodide-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](#how-the-browser-version-works)
+<a href="#how-the-browser-version-works"><img src="docs/pixel/b_pyodide.png" width="242" height="30" alt="Runs on Pyodide"></a>
 
-<img src="docs/demo.gif" width="640" alt="A Sandbox game: portals spin, the Runner (R) eats dots, the Ghost (G) chases it">
+<img src="docs/gameplay.gif" width="738" alt="Gameplay: the Ghost corners the Runner and catches it">
 
-**[▶ Play now](https://castleque.github.io/PACCORE/)** · [Features](#features) · [Rules](#rules) · [Write your own agent](#write-your-own-agent) · [На русском](#на-русском)
+**[Play now](https://castleque.github.io/PACCORE/)** · [Features](#features) · [Rules](#rules) · [Write your own agent](#write-your-own-agent) · [На русском](#на-русском)
 
 </div>
 
 ---
 
-## Features
+<a name="features"></a>
+<img src="docs/pixel/h_features.png" width="231" height="45" alt="Features">
 
 | | |
 |---|---|
@@ -54,7 +53,8 @@ A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch ea
 </tr>
 </table>
 
-## Rules
+<a name="rules"></a>
+<img src="docs/pixel/h_rules.png" width="177" height="45" alt="Rules">
 
 - The maze is 15 × 21 cells. A game lasts at most **300 ticks**; each tick the Runner moves first, then the Ghost.
 - The Ghost is a little slower: it **sits out every 4th tick**.
@@ -62,7 +62,10 @@ A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch ea
 - The Runner scores the **share of dots it ate**, halved if it gets caught. The Ghost scores the rest.
 - An agent has **100 ms** per move; an error, an illegal move or a slow move is a fault, and three faults lose the game.
 
-**Sandbox cells** (not part of the normal rules):
+<a name="sandbox-cells"></a>
+<img src="docs/pixel/h_sandbox.png" width="321" height="45" alt="Sandbox cells">
+
+Not part of the normal rules:
 
 | Cell | Board symbol | Effect |
 |---|:---:|---|
@@ -72,7 +75,8 @@ A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch ea
 | Booster | `+` | Slides you one more cell the same way. |
 | Power dot | `o` | The Runner is safe for 25 ticks; a Ghost that meets it is sent back to its start. |
 
-## Controls
+<a name="controls"></a>
+<img src="docs/pixel/h_controls.png" width="231" height="45" alt="Controls">
 
 | | |
 |---|---|
@@ -80,7 +84,8 @@ A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch ea
 | Pause / one tick | `P` / `N` |
 | Replay | ◀ ▶ step, the slider jumps anywhere |
 
-## Run it on your computer
+<a name="run-it-on-your-computer"></a>
+<img src="docs/pixel/h_run.png" width="501" height="45" alt="Run it on your computer">
 
 Python 3.10 or newer, nothing to install.
 
@@ -99,7 +104,8 @@ One game in the terminal, without the browser:
 python play.py --pacman baseline_pacman.py --ghost baseline_ghost.py --board boards/practice1.txt --render
 ```
 
-## Write your own agent
+<a name="write-your-own-agent"></a>
+<img src="docs/pixel/h_agent.png" width="447" height="45" alt="Write your own agent">
 
 An agent is one Python file named `agent_<name>.py` with two functions. Put it next to `arena.py`, or upload it with **+ your agent .py** on the website.
 
@@ -129,15 +135,18 @@ The names `pacman` / `ghost` in the code are the two sides: the Runner and the G
 
 The house agents to play against: `baseline_pacman` (goes for the nearest dot), `baseline_ghost` (chases) and `random_ghost` (moves at random).
 
-## Board files
+<a name="board-files"></a>
+<img src="docs/pixel/h_boards.png" width="285" height="45" alt="Board files">
 
 A board is a text file in `boards/`: `#` wall, `.` floor with a dot, a space for empty floor, `P` the Runner's start, `G` the Ghost's start (plus the Sandbox symbols above).
 
-## How the browser version works
+<a name="how-the-browser-version-works"></a>
+<img src="docs/pixel/h_browser.png" width="609" height="45" alt="How the browser version works">
 
 GitHub Pages serves only static files, so when the page finds no `python arena.py` behind it, it loads Python into the browser with [Pyodide](https://pyodide.org) (about 10 MB, once) and runs exactly the same arena code there: the engine, the agents, the Sandbox and the Tournament. Only the Lobby needs a real server, because players on different devices have to share one game; for that, run `python arena.py --lan` on one computer.
 
-## Project structure
+<a name="project-structure"></a>
+<img src="docs/pixel/h_structure.png" width="393" height="45" alt="Project structure">
 
 ```
 arena.html          the whole interface (one page, no build step)
@@ -151,19 +160,23 @@ boards/             mazes
 docs/               pictures for this page
 ```
 
-## Credits
+<a name="credits"></a>
+<img src="docs/pixel/h_credits.png" width="213" height="45" alt="Credits">
 
 - The game engine, the house agents, `play.py`, the practice boards and the first version of the arena come from the starter kit of the course **AI: Principles and Techniques** (Master of Data Science, Ala-Too International University, Autumn 2026).
-- Design, the interface, the Sandbox, the Editor, the Tournament, the Lobby and the in-browser version: **Ivan Pyltsyn** (character and portal pixel art included).
-- Look and the *WINX Terminal* pixel font: from [OptiCore](https://github.com/castleque/OptiCore).
+- Design, the interface, the Sandbox, the Editor, the Tournament, the Lobby and the in-browser version: **Ivan Pyltsyn** (character, portal and logo pixel art included).
+- Look and the *WINX Terminal* pixel font (used for every heading here): from [OptiCore](https://github.com/castleque/OptiCore).
 
 ---
 
-## На русском
+<a name="на-русском"></a>
+<img src="docs/pixel/h_ru.png" width="267" height="45" alt="На русском">
 
-**OptiCore Arena** — лабиринт, в котором ИИ-агенты «думают вслух»: Бегун собирает еду, Призрак его ловит, а на поле видно путь A\*, догадки агента о невидимом противнике и оценку minimax для каждого хода.
+**PACCORE** — лабиринт, в котором ИИ-агенты «думают вслух»: Бегун собирает еду, Призрак его ловит, а на поле видно путь A\*, догадки агента о невидимом противнике и оценку minimax для каждого хода.
 
-**[▶ Играть в браузере](https://castleque.github.io/PACCORE/)** — ничего устанавливать не нужно: при первом открытии в страницу загружается Python (около 10 МБ).
+<a href="https://castleque.github.io/PACCORE/"><img src="docs/pixel/b_play_ru.png" width="290" height="30" alt="Играть в браузере"></a>
+
+Ничего устанавливать не нужно: при первом открытии в страницу загружается Python (около 10 МБ).
 
 - **Игра** — агент против агента или вы сами стрелками; туман показывает поле глазами одной стороны.
 - **Песочница** — порталы, односторонние проходы, грязь, ускорители и силовые точки.

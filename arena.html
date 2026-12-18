@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="OptiCore Arena: a maze chase where AI agents (A*, minimax) play in your browser.">
+<meta name="description" content="PACCORE: a maze chase where AI agents (A*, minimax) play in your browser.">
 <link rel="icon" href="docs/icon.png">
-<title>OPTICORE ARENA</title>
+<title>PACCORE</title>
 <style>
   /* OptiCore / WINX look: monochrome terminal, the program's own pixel font (13 px grid),
      [ BUTTONS ], "//" headings, square corners, no gradients, shadows or blur.
@@ -112,7 +112,7 @@
 </head>
 <body>
 <header>
-  <h1 data-i18n="title">OptiCore Arena</h1>
+  <h1 data-i18n="title">PACCORE</h1>
   <div class="tabs">
     <button id="tabLive" class="active" onclick="setMode('live')" data-i18n="tabPlay">Play</button>
     <button id="tabReplay" onclick="setMode('replay')" data-i18n="tabReplay">Replay</button>
@@ -234,7 +234,7 @@ const I18N = {
   en: {
     pyLoading:'loading Python in your browser…', pyLoadingHint:'First visit: Python (about 10 MB) is loading into this page. Then the arena runs right here, no install.',
     uploadAgent:'+ your agent .py', agentAdded:'agent “{a}” added', lobbyNeedsServer:'Lobbies need a server: download the project and run  python arena.py --lan  on one computer, then everyone on that Wi-Fi opens its address.',
-    title:'OptiCore Arena', tabPlay:'Play', tabReplay:'Replay', board:'Board', fog:'Fog', speed:'Speed', msTick:'ms/tick',
+    title:'PACCORE', tabPlay:'Play', tabReplay:'Replay', board:'Board', fog:'Fog', speed:'Speed', msTick:'ms/tick',
     start:'Start', pause:'Pause', resume:'Resume', download:'Download replay', play:'Play', openFiles:'open replay files',
     pacman:'Runner', ghost:'Ghost', tick:'Tick', status:'Status', food:'Food', faults:'Faults R / G',
     connecting:'connecting…', serverNote:'{n} student agent{s} · {b} boards', offline:'replays only — run  python arena.py  for live play',
@@ -283,7 +283,7 @@ const I18N = {
   ru: {
     pyLoading:'загрузка Python в браузер…', pyLoadingHint:'Первый запуск: в страницу загружается Python (около 10 МБ). Потом арена работает прямо здесь, без установки.',
     uploadAgent:'+ свой агент .py', agentAdded:'агент «{a}» добавлен', lobbyNeedsServer:'Лобби нужен сервер: скачайте проект и запустите  python arena.py --lan  на одном компьютере, а остальные в той же Wi-Fi откроют его адрес.',
-    title:'OptiCore Arena', tabPlay:'Игра', tabReplay:'Повтор', board:'Поле', fog:'Туман', speed:'Скорость', msTick:'мс/тик',
+    title:'PACCORE', tabPlay:'Игра', tabReplay:'Повтор', board:'Поле', fog:'Туман', speed:'Скорость', msTick:'мс/тик',
     start:'Старт', pause:'Пауза', resume:'Дальше', download:'Скачать повтор', play:'Играть', openFiles:'открыть файлы повторов',
     pacman:'Бегун', ghost:'Призрак', tick:'Тик', status:'Статус', food:'Еда', faults:'Ошибки R / G',
     connecting:'подключение…', serverNote:'студенческих агентов: {n} · полей: {b}', offline:'только повторы — запустите  python arena.py  для игры',
