@@ -96,9 +96,6 @@
   #dpad { display:grid; grid-template-columns:repeat(3, 56px); grid-template-rows:repeat(3, 48px); gap:4px; justify-content:center; user-select:none; touch-action:none; }
   #dpad button { border:1px solid var(--line-strong); background:var(--raised); font-size:20px; padding:0; }
   #dpad button:active, #dpad button.on { background:var(--text); color:var(--bg); }
-  #lobbyBar input[type=text] { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line-strong); padding:1px 6px; width:150px; }
-  #lCode { width:80px !important; text-transform:uppercase; }
-  .lcode { color:var(--bright); font-size:19.5px; letter-spacing:2px; }
   .scores { margin-top:13px; color:var(--secondary); }
   .scores b { color:var(--muted); font-weight:normal; text-transform:uppercase; margin-right:6px; }
   .scores span { display:inline-block; padding:0 6px; margin-right:6px; border:1px solid var(--line-strong); color:var(--text); }
@@ -108,8 +105,116 @@
   .upload:hover { background:var(--text); color:var(--bg); }
   body.in-browser .upload { display:inline-block; }
   .netonly { display:none; } body.in-browser .netonly { display:inline-block; }
-  #lCode { width:150px !important; }
-  .lbreak { flex-basis:100%; height:0; } #lList { display:inline-flex; flex-wrap:wrap; gap:6px; }
+  /* ---- bigger text, bigger targets ---- */
+  body { font:16px/24px var(--font); }
+  header h1 { font-size:26px; line-height:32px; }
+  .card h2 { font-size:16px; }
+  .log { font:16px/24px var(--font); }
+  .item { padding:10px 12px; min-height:44px; }
+  .item .tag { font-size:13px; }
+  .big { font-size:26px; line-height:32px; }
+  /* the [ BUTTON ] look, everywhere a button is a button */
+  .actions button, .frow button, .block > button, #lOut > button, .mbtns button { padding:8px 12px; min-height:44px; }
+  .actions button::before, .frow button::before, .block > button::before, #lOut > button::before, .mbtns button::before { content:"[ "; color:var(--muted); }
+  .actions button::after, .frow button::after, .block > button::after, #lOut > button::after, .mbtns button::after { content:" ]"; color:var(--muted); }
+  .actions button:hover:not(:disabled), .frow button:hover:not(:disabled), .block > button:hover:not(:disabled), #lOut > button:hover:not(:disabled), .mbtns button:hover:not(:disabled)
+    { background:var(--text); color:var(--bg); }
+  .actions button:hover:not(:disabled)::before, .actions button:hover:not(:disabled)::after,
+  .frow button:hover:not(:disabled)::before, .frow button:hover:not(:disabled)::after,
+  .block > button:hover:not(:disabled)::before, .block > button:hover:not(:disabled)::after,
+  #lOut > button:hover:not(:disabled)::before, #lOut > button:hover:not(:disabled)::after,
+  .mbtns button:hover:not(:disabled)::before, .mbtns button:hover:not(:disabled)::after { color:var(--bg); }
+  .tabs button { padding:8px 10px; min-height:44px; }
+  input[type=text], input[type=password] { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line-strong); padding:8px 10px; min-height:44px; min-width:0; }
+  input[type=text]:focus, input[type=password]:focus { outline:none; border-color:var(--text); }
+  input[type=range] { width:100%; min-height:32px; }
+  button.big { font-size:19.5px; padding:14px 18px; width:100%; margin-bottom:10px; }
+
+  /* ---- the settings panel: fold it away or open it ---- */
+  details.panel { border-bottom:1px solid var(--line); background:var(--bg); }
+  details.panel > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:16px; padding:10px 18px; min-height:52px; user-select:none; }
+  details.panel > summary::-webkit-details-marker { display:none; }
+  details.panel > summary:hover { background:var(--card); }
+  .ptitle { color:var(--bright); text-transform:uppercase; letter-spacing:1px; font-size:19.5px; }
+  .ptitle::before { content:"// "; color:var(--muted); }
+  .ptoggle { margin-left:auto; color:var(--secondary); }
+  .ptoggle::before { content:"[ - ]"; }
+  details.panel:not([open]) .ptoggle::before { content:"[ + ]"; }
+  #setSummary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .blocks { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; padding:4px 18px 16px; align-items:start; }
+  .block { background:var(--card); border:1px solid var(--line); padding:12px; min-width:0; }
+  .block.blockwide { grid-column:1 / -1; }
+  .block h3, #lobbyCard h3 { font-size:16px; font-weight:normal; text-transform:uppercase; letter-spacing:1px; color:var(--secondary); margin:0 0 10px; }
+  .block h3::before, #lobbyCard h3::before { content:"// "; color:var(--muted); }
+  .block > .small { display:block; margin-top:8px; }
+  .block > button.wide { margin-top:8px; }
+  /* one choice = one row: a live picture, its name, what it does */
+  .opts { display:flex; flex-direction:column; border-top:1px solid var(--line); }
+  .opts.optsgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); }
+  .opt { display:grid; grid-template-columns:96px minmax(0, 1fr); grid-template-rows:auto 1fr; column-gap:12px; align-items:start; text-align:left;
+         padding:8px; border:0; border-bottom:1px solid var(--line); min-height:72px; white-space:normal; }
+  .opt.nopv { grid-template-columns:minmax(0, 1fr); min-height:44px; }
+  .opt:hover { background:var(--raised); }
+  .opt.active { background:var(--raised); color:var(--bright); box-shadow:inset 4px 0 0 var(--bright); text-decoration:none; }
+  .opt canvas.pv { grid-row:1 / span 2; width:96px; height:64px; }
+  .opt .ol { text-transform:uppercase; padding-top:2px; }
+  .opt .od { color:var(--muted); font-size:13px; line-height:18px; text-transform:none; }
+  .opt.active .od { color:var(--secondary); }
+  canvas.pv { display:block; border:1px solid var(--line-strong); background:var(--floor); image-rendering:pixelated; }
+  canvas.pvwide { width:100%; height:56px; margin-bottom:6px; }
+
+  /* ---- under the board: the actions and the lobby ---- */
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; background:var(--card); border:1px solid var(--line); }
+  .actions #eInfo { flex-basis:100%; }
+  #lobbyCard h2 { margin-bottom:10px; }
+  .frow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px; }
+  .frow > label { color:var(--secondary); text-transform:uppercase; min-width:64px; }
+  .frow > input { flex:1 1 180px; }
+  .frow.col { flex-direction:column; align-items:stretch; }
+  .frow.col > input { flex:none; width:100%; }
+  #lCode { text-transform:uppercase; }
+  .srvlist { max-height:none; margin-bottom:10px; }
+  .item.srv { align-items:center; }
+  .item.srv .scol { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .item.srv .sname { color:var(--bright); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; }
+  .item.srv .sinfo { color:var(--muted); font-size:13px; line-height:18px; }
+  .list .empty { padding:12px; }
+  .lcode { color:var(--bright); font-size:26px; letter-spacing:3px; }
+  .lname { color:var(--secondary); text-transform:uppercase; }
+  #lPlayers { margin-bottom:10px; }
+
+  /* ---- the small window ---- */
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modalbox { background:var(--card); border:1px solid var(--line-strong); padding:18px; width:min(440px, 100%); }
+  .modalbox h2 { font-size:19.5px; font-weight:normal; text-transform:uppercase; margin:0 0 14px; color:var(--bright); }
+  .modalbox h2::before { content:"// "; color:var(--muted); }
+  .modalbox label { color:var(--secondary); text-transform:uppercase; }
+  #mError { color:var(--ghost); min-height:24px; }
+  .mbtns { justify-content:flex-end; margin:6px 0 0; }
+
+  /* ---- phones: one column, the board first, everything big enough for a thumb ---- */
+  @media (max-width: 760px) {
+    header { padding:10px 12px; gap:8px 12px; }
+    header h1 { font-size:19.5px; line-height:26px; margin:0; }
+    header .sub { display:none; }
+    header .tabs:not(#langTabs) { order:5; flex-basis:100%; overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+    #langTabs { margin-left:auto; }
+    main { padding:10px; gap:10px; }
+    .centre { order:-1; }
+    .list { max-height:none; }
+    details.panel > summary { padding:8px 12px; }
+    .blocks { grid-template-columns:1fr; padding:4px 10px 12px; gap:10px; }
+    .opts.optsgrid { grid-template-columns:1fr 1fr; }
+    .boardcard { padding:6px; }
+    .actions button { flex:1 1 40%; }
+    .log { column-count:1; height:96px; }
+    #dpad { grid-template-columns:repeat(3, 76px); grid-template-rows:repeat(3, 64px); gap:6px; }
+    #dpad button { font-size:26px; }
+    .status { gap:6px 18px; }
+  }
+  header .sub { font-size:13px; }
+  @media (max-width: 1320px) { header .sub { display:none; } }
+  header .tabs button { padding:8px 7px; }
   ::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-thumb { background:var(--line-strong); } ::-webkit-scrollbar-track { background:var(--card); }
 </style>
 </head>
@@ -129,86 +234,105 @@
   <div class="tabs" id="langTabs"><button id="langEn" onclick="setLang('en')">EN</button><button id="langRu" onclick="setLang('ru')">RU</button></div>
 </header>
 
-<!-- ------------------------------------------------------------- top bars -->
-<div class="topbar" id="liveBar">
-  <div class="group"><label data-i18n="board">Board</label><span id="boardChips"></span></div>
-  <div class="group" id="variantGroup"><label data-i18n="variant">Variant</label><span id="variantChips"></span></div>
-  <div class="group"><label data-i18n="startPos">Start cells</label><span id="startChips"></span><button id="btnReroll" onclick="rerollBoard()" data-i18n="reroll">New</button><span class="small" id="boardName"></span></div>
-  <div class="group"><label data-i18n="fog">Fog</label><span id="fogChips"></span></div>
-  <div class="group"><label data-i18n="model">Model</label><span id="modelChips"></span></div>
-  <div class="group"><label data-i18n="layers">Show</label><span id="layerChips"></span></div>
-  <div class="group"><label data-i18n="speed">Speed</label><input type="range" id="tickMs" min="80" max="400" step="10" value="120" oninput="document.getElementById('tickLabel').textContent=this.value"><span class="small"><span id="tickLabel">120</span> <span data-i18n="msTick">ms/tick</span></span></div>
-  <div class="group">
-    <button class="primary" id="btnStart" onclick="startLive()" data-i18n="start">Start</button>
-    <button id="btnPause" onclick="togglePause()" disabled data-i18n="pause">Pause</button>
-    <button id="btnStep" onclick="stepOnce()" disabled data-i18n="step">Step</button>
-    <button id="btnDownload" onclick="downloadReplay()" disabled data-i18n="download">Download replay</button>
+<!-- ------------------------------------------------------------- settings: one panel, a block per setting -->
+<details class="panel" id="setPanel" open>
+  <summary><span class="ptitle" data-i18n="settings">Settings</span><span class="small" id="setSummary"></span><span class="ptoggle"></span></summary>
+  <div class="blocks" id="liveBar">
+    <div class="block"><h3 data-i18n="board">Board</h3><div class="opts" id="boardChips"></div><span class="small" id="boardName"></span></div>
+    <div class="block" id="variantGroup"><h3 data-i18n="variant">Variant</h3><div class="opts" id="variantChips"></div></div>
+    <div class="block"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="startChips"></div><button id="btnReroll" class="wide" onclick="rerollBoard()" data-i18n="reroll">New</button></div>
+    <div class="block"><h3 data-i18n="fog">Fog</h3><div class="opts" id="fogChips"></div></div>
+    <div class="block"><h3 data-i18n="model">Model</h3><div class="opts" id="modelChips"></div></div>
+    <div class="block"><h3 data-i18n="layers">Show</h3><div class="opts" id="layerChips"></div></div>
+    <div class="block"><h3 data-i18n="speed">Speed</h3><canvas class="pv pvwide" data-pv="speed:tickMs"></canvas>
+      <input type="range" id="tickMs" min="80" max="400" step="10" value="120" oninput="document.getElementById('tickLabel').textContent=this.value">
+      <span class="small"><span id="tickLabel">120</span> <span data-i18n="msTick">ms/tick</span></span></div>
   </div>
-</div>
-<div class="topbar hidden" id="replayBar">
-  <div class="group"><input type="file" id="fileInput" multiple accept=".json" title="open replay files" data-i18n-title="openFiles"></div>
-  <div class="group"><label data-i18n="board">Board</label><span id="rBoardChips"></span></div>
-  <div class="group"><label data-i18n="fog">Fog</label><span id="rFogChips"></span></div>
-  <div class="group"><label data-i18n="layers">Show</label><span id="rLayerChips"></span></div>
-  <div class="group"><label data-i18n="speed">Speed</label><input type="range" id="rSpeed" min="60" max="600" step="10" value="160" oninput="document.getElementById('rSpeedLabel').textContent=this.value"><span class="small"><span id="rSpeedLabel">160</span> <span data-i18n="msTick">ms/tick</span></span></div>
-  <div class="group">
-    <button onclick="rStep(-1)">◀</button>
-    <button class="primary" id="rPlayBtn" onclick="rTogglePlay()">Play</button>
-    <button onclick="rStep(1)">▶</button>
+  <div class="blocks hidden" id="replayBar">
+    <div class="block"><h3 data-i18n="rFiles">Replay files</h3><input type="file" id="fileInput" multiple accept=".json" title="open replay files" data-i18n-title="openFiles"></div>
+    <div class="block"><h3 data-i18n="board">Board</h3><div class="opts" id="rBoardChips"></div></div>
+    <div class="block"><h3 data-i18n="fog">Fog</h3><div class="opts" id="rFogChips"></div></div>
+    <div class="block"><h3 data-i18n="layers">Show</h3><div class="opts" id="rLayerChips"></div></div>
+    <div class="block"><h3 data-i18n="speed">Speed</h3><canvas class="pv pvwide" data-pv="speed:rSpeed"></canvas>
+      <input type="range" id="rSpeed" min="60" max="600" step="10" value="160" oninput="document.getElementById('rSpeedLabel').textContent=this.value">
+      <span class="small"><span id="rSpeedLabel">160</span> <span data-i18n="msTick">ms/tick</span></span></div>
   </div>
-</div>
-<div class="topbar hidden" id="lobbyBar">
-  <div class="group" id="lOut">
-    <button class="primary hidden" id="btnInvited" onclick="lobbyJoin(this.dataset.code)"></button>
-    <label data-i18n="lName">Name</label><input type="text" id="lName" maxlength="20">
-    <button class="primary" onclick="lobbyCreate()" data-i18n="lCreate">Create lobby</button>
-    <label data-i18n="lCodeL">Code</label><input type="text" id="lCode" maxlength="20" placeholder="code / host">
-    <button onclick="lobbyJoin()" data-i18n="lJoin">Join</button>
-    <span class="lbreak"></span><label data-i18n="lOpenL">Open lobbies</label><span id="lList"></span>
+  <div class="blocks hidden" id="lobbyBar">
+    <div class="block lhost hidden" id="lBoardG"><h3 data-i18n="board">Board</h3><div class="opts" id="lBoardChips"></div></div>
+    <div class="block lhost hidden" id="lVarG"><h3 data-i18n="variant">Variant</h3><div class="opts" id="lVarChips"></div></div>
+    <div class="block lhost hidden"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="lStartChips"></div></div>
+    <div class="block lhost hidden"><h3 data-i18n="tRules">Rules</h3><div class="opts" id="lRulesChips"></div></div>
+    <div class="block lhost hidden"><h3 data-i18n="speed">Speed</h3><div class="opts" id="lTickChips"></div></div>
+    <div class="block" id="lGuest"><h3 data-i18n="lSettings">Lobby settings</h3><span class="small" id="lSummary"></span></div>
   </div>
-  <div class="group hidden" id="lIn">
-    <label data-i18n="lLobby">Lobby</label><span class="lcode" id="lCodeShow"></span><span class="small" id="lPlayers"></span><button class="netonly primary" id="btnInvite" onclick="copyInvite()" data-i18n="lCopyInvite">Copy invite link</button>
+  <div class="blocks hidden" id="tourBar">
+    <div class="block"><h3 data-i18n="tCount">Games</h3><div class="opts" id="tCountChips"></div></div>
+    <div class="block"><h3 data-i18n="tBoards">Boards</h3><div class="opts" id="tBoardsChips"></div></div>
+    <div class="block"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="tStartChips"></div></div>
+    <div class="block"><h3 data-i18n="model">Model</h3><div class="opts" id="tModelChips"></div></div>
+    <div class="block"><h3 data-i18n="tRules">Rules</h3><div class="opts" id="tRulesChips"></div></div>
   </div>
-  <div class="group hidden lhost" id="lBoardG"><label data-i18n="board">Board</label><span id="lBoardChips"></span></div>
-  <div class="group hidden lhost" id="lVarG"><label data-i18n="variant">Variant</label><span id="lVarChips"></span></div>
-  <div class="group hidden lhost"><label data-i18n="startPos">Start cells</label><span id="lStartChips"></span></div>
-  <div class="group hidden lhost"><label data-i18n="tRules">Rules</label><span id="lRulesChips"></span></div>
-  <div class="group hidden lhost"><label data-i18n="speed">Speed</label><span id="lTickChips"></span></div>
-  <div class="group hidden" id="lGuest"><span class="small" id="lSummary"></span></div>
-  <div class="group hidden" id="lBtns">
-    <button class="primary lhost" id="btnLStart" onclick="lobbyAct('start')" data-i18n="start">Start</button>
-    <button class="lhost" id="btnLStop" onclick="lobbyAct('stop')" data-i18n="tStop">Stop</button>
-    <button onclick="lobbyLeave()" data-i18n="lLeave">Leave</button>
+  <div class="blocks hidden" id="editBar">
+    <div class="block blockwide"><h3 data-i18n="eTool">Tool</h3><div class="opts optsgrid" id="eToolChips"></div></div>
   </div>
-  <div class="group"><span class="small" id="lLan"></span></div>
-</div>
-<div class="topbar hidden" id="tourBar">
-  <div class="group"><label data-i18n="tCount">Games</label><span id="tCountChips"></span></div>
-  <div class="group"><label data-i18n="tBoards">Boards</label><span id="tBoardsChips"></span></div>
-  <div class="group"><label data-i18n="startPos">Start cells</label><span id="tStartChips"></span></div>
-  <div class="group"><label data-i18n="model">Model</label><span id="tModelChips"></span></div>
-  <div class="group"><label data-i18n="tRules">Rules</label><span id="tRulesChips"></span></div>
-  <div class="group">
-    <button class="primary" id="btnTour" onclick="startTour()" data-i18n="tRun">Run</button>
-    <button id="btnTourStop" onclick="stopTour()" disabled data-i18n="tStop">Stop</button>
-  </div>
-</div>
-<div class="topbar hidden" id="editBar">
-  <div class="group"><label data-i18n="eTool">Tool</label><span id="eToolChips"></span></div>
-  <div class="group">
-    <button onclick="edClear()" data-i18n="eClear">Clear</button>
-    <button onclick="edFromCurrent()" data-i18n="eFrom">From current board</button>
-    <button onclick="edSave()" data-i18n="eSave">Save .txt</button>
-    <button class="primary" onclick="edPlay()" data-i18n="ePlay">Play on it</button>
-  </div>
-  <div class="group"><span class="small" id="eInfo"></span></div>
-</div>
+</details>
 
 <main>
   <aside class="card pane pac"><h2 class="pac" data-i18n="pacman">Runner</h2><div class="list" id="pacList"></div></aside>
   <section class="centre">
     <div class="card boardcard" id="boardCard"><canvas id="board" width="630" height="450"></canvas>
       <div id="dpad" class="hidden"><span></span><button data-d="N">▲</button><span></span><button data-d="W">◀</button><span></span><button data-d="E">▶</button><span></span><button data-d="S">▼</button><span></span></div></div>
+
+    <!-- actions, right under the board -->
+    <div class="actions" id="actLive">
+      <button class="primary" id="btnStart" onclick="startLive()" data-i18n="start">Start</button>
+      <button id="btnPause" onclick="togglePause()" disabled data-i18n="pause">Pause</button>
+      <button id="btnStep" onclick="stepOnce()" disabled data-i18n="step">Step</button>
+      <button id="btnDownload" onclick="downloadReplay()" disabled data-i18n="download">Download replay</button>
+    </div>
+    <div class="actions hidden" id="actReplay">
+      <button onclick="rStep(-1)">◀</button>
+      <button class="primary" id="rPlayBtn" onclick="rTogglePlay()">Play</button>
+      <button onclick="rStep(1)">▶</button>
+    </div>
+    <div class="actions hidden" id="actTour">
+      <button class="primary" id="btnTour" onclick="startTour()" data-i18n="tRun">Run</button>
+      <button id="btnTourStop" onclick="stopTour()" disabled data-i18n="tStop">Stop</button>
+    </div>
+    <div class="actions hidden" id="actEdit">
+      <button onclick="edClear()" data-i18n="eClear">Clear</button>
+      <button onclick="edFromCurrent()" data-i18n="eFrom">From current board</button>
+      <button onclick="edSave()" data-i18n="eSave">Save .txt</button>
+      <button class="primary" onclick="edPlay()" data-i18n="ePlay">Play on it</button>
+      <span class="small" id="eInfo"></span>
+    </div>
+
+    <!-- the lobby, under the board -->
+    <div class="card hidden" id="lobbyCard">
+      <h2 data-i18n="tabLobby">Lobby</h2>
+      <div id="lOut">
+        <button class="primary big hidden" id="btnInvited" onclick="lobbyJoin(this.dataset.code)"></button>
+        <div class="frow"><label for="lName" data-i18n="lName">Name</label><input type="text" id="lName" maxlength="20"></div>
+        <div class="frow">
+          <button class="primary" onclick="lobbyCreate()" data-i18n="lCreate">Create server</button>
+        </div>
+        <div class="frow"><label for="lCode" data-i18n="lCodeL">Code</label><input type="text" id="lCode" maxlength="20"><button onclick="lobbyJoin()" data-i18n="lJoin">Join</button></div>
+        <h3 data-i18n="lOpenL">Open servers</h3>
+        <div class="list srvlist" id="lList"></div>
+        <div class="small" id="lLan"></div>
+      </div>
+      <div class="hidden" id="lIn">
+        <div class="frow"><span class="lcode" id="lCodeShow"></span><span class="lname" id="lSrvName"></span></div>
+        <div class="small" id="lPlayers"></div>
+        <div class="frow" id="lBtns">
+          <button class="netonly primary" id="btnInvite" onclick="copyInvite()" data-i18n="lCopyInvite">Copy invite link</button>
+          <button class="primary lhost" id="btnLStart" onclick="lobbyAct('start')" data-i18n="start">Start</button>
+          <button class="lhost" id="btnLStop" onclick="lobbyAct('stop')" data-i18n="tStop">Stop</button>
+          <button onclick="lobbyLeave()" data-i18n="lLeave">Leave</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card hidden" id="tourCard"></div>
     <div class="card" id="statusCard">
       <div class="status" id="statusRow">
@@ -228,6 +352,16 @@
   </section>
   <aside class="card pane gho"><h2 class="gho" data-i18n="ghost">Ghost</h2><div class="list" id="ghostList"></div></aside>
 </main>
+
+<!-- a small window: create a server, or type a lobby's password -->
+<div class="modal hidden" id="modal">
+  <form class="modalbox" id="modalForm" autocomplete="off">
+    <h2 id="mTitle"></h2>
+    <div id="mFields"></div>
+    <div class="small" id="mError"></div>
+    <div class="frow mbtns"><button type="button" id="mCancel" data-i18n="cancel">Cancel</button><button type="submit" class="primary" id="mOk"></button></div>
+  </form>
+</div>
 
 <script>
 // ------------------------------------------------------------------ shared
@@ -291,6 +425,76 @@ const I18N = {
     eHint:'Click or drag on the board to paint with the tool. The border always stays a wall, and a wall that would close off part of the board is not placed.', boardCustom:'my board',
     hintAgents:'Agents are playing. P pauses; while paused, N or Step plays one tick.',
     scoreTitle:'move scores ({m}):',
+    'settings': 'Settings',
+    'rFiles': 'Replay files',
+    'lSettings': 'Lobby settings',
+    'cancel': 'Cancel',
+    'lCreate': 'Create server',
+    'lOpenL': 'Open servers',
+    'lSearchPh': 'code or name',
+    'mCreateTitle': 'New server',
+    'mSrvName': 'Server name',
+    'mPass': 'Password',
+    'mPassOpt': 'none — anyone can join',
+    'mSrvDefault': "{n}'s server",
+    'mJoinTitle': 'Join {s}',
+    'mPassWrong': 'Wrong password, try again.',
+    'lLocked': 'password',
+    'lNoLobbies': 'no open servers yet — create one',
+    'lNoMatch': 'nothing matches',
+    'lListLoading': 'looking for servers…',
+    'lNetFail': 'Could not connect. Check the internet and try again.',
+    'lNoHost': 'No server with the code {c}, or its host has closed the page.',
+    'hintLobby': 'Create a server, or pick one from the list. Friends can be on any device and any network.',
+    'd_board_practice1': 'Course board 1.',
+    'd_board_practice2': 'Course board 2.',
+    'd_board_practice3': 'Course board 3.',
+    'd_board_random': 'A brand-new maze every game. The picture makes a new one every second.',
+    'd_board_custom': 'Your own board from the Editor.',
+    'd_variant_none': 'The board as it is.',
+    'd_variant_mirror': 'Left and right swapped.',
+    'd_variant_flip': 'Top and bottom swapped.',
+    'd_variant_rotate': 'Turned half a circle.',
+    'd_start_fixed': 'Both start where the board says.',
+    'd_start_random': 'Both start on random cells, far apart. Changes every game.',
+    'd_fog_auto': 'Fog for the side a person plays; none when agents play.',
+    'd_fog_none': 'The whole maze is visible.',
+    'd_fog_pacman': 'Only what the Runner sees: 6 steps around it.',
+    'd_fog_ghost': 'Only what the ghost sees: 6 steps around it.',
+    'd_model_file': 'Each agent uses the setting in its own file.',
+    'd_model_minimax': 'Thinks the opponent always makes its best move: takes the worst case.',
+    'd_model_expectimax': 'Thinks the opponent moves at random: takes the average.',
+    'd_rules_normal': 'The league rules.',
+    'd_rules_sandbox': 'Adds portals, mud, boosters and power dots.',
+    'd_tick_80': 'Fast.',
+    'd_tick_120': 'Normal.',
+    'd_tick_180': 'Slow.',
+    'd_tick_250': 'Very slow.',
+    'd_count_10': 'A quick check.',
+    'd_count_25': 'A fair picture.',
+    'd_count_50': 'Reliable.',
+    'd_count_100': 'Most reliable, takes longest.',
+    'd_tboards_random': 'A new random maze for every game.',
+    'd_tboards_variants': 'The course boards, turned four ways.',
+    'd_tboards_practice': 'Only the course boards.',
+    'd_tool_#': 'A wall. It refuses to close off part of the maze.',
+    'd_tool_.': 'A dot to eat.',
+    'd_tool_ ': 'Empty floor.',
+    'd_tool_P': 'Where the Runner starts.',
+    'd_tool_G': 'Where the ghost starts.',
+    'd_tool_portal': 'Placed in pairs: step in one, come out of the other.',
+    'd_tool_^': 'One-way: only upwards.',
+    'd_tool_v': 'One-way: only downwards.',
+    'd_tool_<': 'One-way: only to the left.',
+    'd_tool_>': 'One-way: only to the right.',
+    'd_tool_~': 'Mud: you get stuck for a tick.',
+    'd_tool_+': 'Booster: one more step for free.',
+    'd_tool_o': 'Power dot: for a while the Runner can send the ghost home.',
+    'd_layer_path': 'The A* route the agent planned on this move.',
+    'd_layer_belief': 'Where the agent thinks the hidden opponent may be.',
+    'd_layer_scores': 'The minimax score of each move; the best one is lit.',
+    'd_layer_dead': 'Dead ends: pockets with one way out, where the Runner can be trapped.',
+    'd_layer_heat': 'Where the Runner has been most often.',
   },
   ru: {
     pyLoading:'загрузка Python в браузер…', pyLoadingHint:'Первый запуск: в страницу загружается Python (около 10 МБ). Потом арена работает прямо здесь, без установки.',
@@ -348,6 +552,76 @@ const I18N = {
     eHint:'Кликайте или проводите по полю, чтобы рисовать выбранным инструментом. Края поля всегда стена, а стена, которая отрезала бы часть поля, не ставится.', boardCustom:'моё поле',
     hintAgents:'Играют агенты. P ставит паузу; на паузе N или «Шаг» играет один тик.',
     scoreTitle:'оценки ходов ({m}):',
+    'settings': 'Настройки',
+    'rFiles': 'Файлы повторов',
+    'lSettings': 'Настройки лобби',
+    'cancel': 'Отмена',
+    'lCreate': 'Создать сервер',
+    'lOpenL': 'Открытые серверы',
+    'lSearchPh': 'код или название',
+    'mCreateTitle': 'Новый сервер',
+    'mSrvName': 'Название сервера',
+    'mPass': 'Пароль',
+    'mPassOpt': 'без пароля — войти может любой',
+    'mSrvDefault': 'Сервер {n}',
+    'mJoinTitle': 'Вход: {s}',
+    'mPassWrong': 'Неверный пароль, попробуйте ещё раз.',
+    'lLocked': 'пароль',
+    'lNoLobbies': 'открытых серверов пока нет — создайте свой',
+    'lNoMatch': 'ничего не найдено',
+    'lListLoading': 'ищем серверы…',
+    'lNetFail': 'Не удалось подключиться. Проверьте интернет и попробуйте ещё раз.',
+    'lNoHost': 'Нет сервера с кодом {c}, или хост закрыл страницу.',
+    'hintLobby': 'Создайте сервер или выберите его в списке. Друзья могут быть на любом устройстве и в любой сети.',
+    'd_board_practice1': 'Поле курса №1.',
+    'd_board_practice2': 'Поле курса №2.',
+    'd_board_practice3': 'Поле курса №3.',
+    'd_board_random': 'Новый лабиринт в каждой игре. Картинка строит новый каждую секунду.',
+    'd_board_custom': 'Ваше поле из редактора.',
+    'd_variant_none': 'Поле как есть.',
+    'd_variant_mirror': 'Лево и право поменяны местами.',
+    'd_variant_flip': 'Верх и низ поменяны местами.',
+    'd_variant_rotate': 'Повёрнуто на пол-оборота.',
+    'd_start_fixed': 'Оба стартуют там, где указано на поле.',
+    'd_start_random': 'Оба стартуют в случайных клетках, далеко друг от друга. Каждую игру по-новому.',
+    'd_fog_auto': 'Туман для стороны, за которую играет человек; без тумана, если играют агенты.',
+    'd_fog_none': 'Видно весь лабиринт.',
+    'd_fog_pacman': 'Видно только то, что видит бегун: 6 шагов вокруг.',
+    'd_fog_ghost': 'Видно только то, что видит призрак: 6 шагов вокруг.',
+    'd_model_file': 'Каждый агент берёт настройку из своего файла.',
+    'd_model_minimax': 'Считает, что соперник всегда ходит лучше всего: берёт худший случай.',
+    'd_model_expectimax': 'Считает, что соперник ходит случайно: берёт среднее.',
+    'd_rules_normal': 'Правила лиги.',
+    'd_rules_sandbox': 'Добавляет порталы, грязь, ускорители и бонусы силы.',
+    'd_tick_80': 'Быстро.',
+    'd_tick_120': 'Обычно.',
+    'd_tick_180': 'Медленно.',
+    'd_tick_250': 'Очень медленно.',
+    'd_count_10': 'Быстрая проверка.',
+    'd_count_25': 'Честная картина.',
+    'd_count_50': 'Надёжно.',
+    'd_count_100': 'Надёжнее всего, но дольше.',
+    'd_tboards_random': 'Новый случайный лабиринт в каждой игре.',
+    'd_tboards_variants': 'Поля курса, повёрнутые четырьмя способами.',
+    'd_tboards_practice': 'Только поля курса.',
+    'd_tool_#': 'Стена. Не даст отрезать часть лабиринта.',
+    'd_tool_.': 'Точка-еда.',
+    'd_tool_ ': 'Пустой пол.',
+    'd_tool_P': 'Старт бегуна.',
+    'd_tool_G': 'Старт призрака.',
+    'd_tool_portal': 'Ставятся парами: вошёл в один — вышел из другого.',
+    'd_tool_^': 'Одностороннее: только вверх.',
+    'd_tool_v': 'Одностороннее: только вниз.',
+    'd_tool_<': 'Одностороннее: только влево.',
+    'd_tool_>': 'Одностороннее: только вправо.',
+    'd_tool_~': 'Грязь: застреваешь на тик.',
+    'd_tool_+': 'Ускоритель: ещё один шаг бесплатно.',
+    'd_tool_o': 'Бонус силы: на время бегун может отправить призрака домой.',
+    'd_layer_path': 'Маршрут A*, который агент построил на этом ходу.',
+    'd_layer_belief': 'Где, по мнению агента, может быть невидимый соперник.',
+    'd_layer_scores': 'Оценка minimax для каждого хода; лучший подсвечен.',
+    'd_layer_dead': 'Тупики: карманы с одним выходом, где бегуна могут запереть.',
+    'd_layer_heat': 'Где бегун бывал чаще всего.',
   },
 };
 let lang = 'en';
@@ -407,10 +681,6 @@ function setAnim(prevView, curView, dur) {
   anim = {prev: prevView ? {pacman: prevView.pacman, ghost: prevView.ghost} : {pacman: curView.pacman, ghost: curView.ghost},
           cur: {pacman: curView.pacman, ghost: curView.ghost}, t0: performance.now(), dur: Math.max(30, dur)};
 }
-function chips(holder, items, current, onPick) {
-  holder.innerHTML = '';
-  items.forEach(it => { const b = document.createElement('button'); b.className = 'chip' + (it.value === current ? ' active' : ''); b.textContent = it.label; b.onclick = () => onPick(it.value); holder.appendChild(b); });
-}
 function listItems(holder, items, current, onPick, cls) {
   holder.innerHTML = '';
   items.forEach(it => {
@@ -420,6 +690,308 @@ function listItems(holder, items, current, onPick, cls) {
   if (!items.length) holder.innerHTML = `<div class="small">${t('empty')}</div>`;
 }
 function labelOf(name) { return name === 'human' || name === 'you' ? t('you') : (name.startsWith('agent_') ? name.slice(6) : name); }
+// ------------------------------------------------------------------ settings: blocks with pictures
+// Every setting is a block; its choices are listed top to bottom, each with a small live picture
+// of what it does, drawn here with the game's own sprites (no image files).
+const PVGROUP = {boardChips:'board', lBoardChips:'board', variantChips:'variant', lVarChips:'variant',
+                 startChips:'start', lStartChips:'start', tStartChips:'start', fogChips:'fog', rFogChips:'fog',
+                 modelChips:'model', tModelChips:'model', lRulesChips:'rules', tRulesChips:'rules', lTickChips:'tick',
+                 tCountChips:'count', tBoardsChips:'tboards', eToolChips:'tool'};
+function pvValue(v) { return v === true ? 'sandbox' : v === false ? 'normal' : String(v); }
+function optDesc(group, value) {
+  const k = 'd_' + group + '_' + value;
+  return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || '';
+}
+function chips(holder, items, current, onPick) {
+  holder.innerHTML = '';
+  const group = PVGROUP[holder.id];
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'opt' + (it.value === current ? ' active' : '');
+    if (group) { const c = document.createElement('canvas'); c.className = 'pv'; c.dataset.pv = group + ':' + pvValue(it.value); b.appendChild(c); }
+    else b.classList.add('nopv');
+    const l = document.createElement('span'); l.className = 'ol'; l.textContent = it.label; b.appendChild(l);
+    const d = group ? optDesc(group, pvValue(it.value)) : '';
+    if (d) { const s = document.createElement('span'); s.className = 'od'; s.textContent = d; b.appendChild(s); }
+    b.onclick = () => onPick(it.value);
+    holder.appendChild(b);
+  });
+  pvDrawAll(true);
+}
+function layerChips(holder, keys) {
+  holder.innerHTML = '';
+  const names = {path:'layPath', belief:'layBelief', scores:'layScores', dead:'layDead', heat:'layHeat'};
+  keys.forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (layers[k] ? ' active on' : '');
+    const c = document.createElement('canvas'); c.className = 'pv'; c.dataset.pv = 'layer:' + k; b.appendChild(c);
+    const l = document.createElement('span'); l.className = 'ol'; l.textContent = (layers[k] ? '[x] ' : '[ ] ') + t(names[k]); b.appendChild(l);
+    const s = document.createElement('span'); s.className = 'od'; s.textContent = optDesc('layer', k); b.appendChild(s);
+    b.onclick = () => toggleLayer(k); holder.appendChild(b);
+  });
+  pvDrawAll(true);
+}
+
+// ---- the panel: open or closed, remembered; it folds itself away on a phone when a game starts
+(() => {
+  const p = $('setPanel');
+  let v = null; try { v = localStorage.getItem('arenaPanel'); } catch (e) {}
+  if (v === 'closed' || (v === null && window.innerWidth < 760)) p.open = false;
+  p.addEventListener('toggle', () => { try { localStorage.setItem('arenaPanel', p.open ? 'open' : 'closed'); } catch (e) {} if (p.open) pvDrawAll(true); });
+})();
+function foldPanelOnPhone() { $('setPanel').open = false; }     // a game started: the board comes up to the top
+
+// ---- boards for the pictures, asked from the arena (the same Python that plays)
+const pv = {boards: new Map(), busy: new Set(), seq: 0};
+function pvBoard(name, variant, rstart, sand, refreshMs) {
+  const k = name + '|' + variant + '|' + (rstart ? 1 : 0) + '|' + (sand ? 1 : 0);
+  const e = pv.boards.get(k), now = performance.now();
+  if ((!e || (refreshMs && now - e.at > refreshMs)) && !pv.busy.has(k) && server) {
+    pv.busy.add(k);
+    const q = '/api/board?name=' + encodeURIComponent(name) + '&variant=' + variant + '&random_start=' + (rstart ? 1 : 0) + (sand ? '&sandbox=1' : '');
+    Promise.resolve(name === 'custom' ? boardFromText(sel.custom, 'custom') : api(q)).then(b => {
+      if (b && !b.error) pv.boards.set(k, {b: Object.assign(b, {wallSet: new Set(b.walls.map(x => key(x[0], x[1])))}), at: performance.now()});
+    }).catch(() => {}).finally(() => pv.busy.delete(k));
+  }
+  return e ? e.b : null;
+}
+function pvBase() { const b = sel.board; return b && b !== 'random' && b !== 'custom' ? b : (catalogue && catalogue.boards[0]) || 'practice1'; }
+const PVC = {bg:'#0A0A0A', wall:'#3D3D3D', food:'#6E6E6E', fog:'rgba(10,10,10,.86)'};
+function pvGeom(W, H, b) {
+  const cell = Math.max(1, Math.min(W / b.cols, H / b.rows));
+  return {cell, ox: (W - cell * b.cols) / 2, oy: (H - cell * b.rows) / 2};
+}
+function pvMaze(ctx, W, H, b, o) {
+  o = o || {};
+  ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+  const g = pvGeom(W, H, b), {cell, ox, oy} = g;
+  ctx.fillStyle = PVC.wall;
+  for (const w of b.walls) ctx.fillRect(ox + w[1] * cell, oy + w[0] * cell, Math.ceil(cell), Math.ceil(cell));
+  if (o.food !== false) {
+    ctx.fillStyle = PVC.food; const d = Math.max(1, Math.round(cell * .3));
+    for (const f of b.food) ctx.fillRect(Math.round(ox + f[1] * cell + cell / 2 - d / 2), Math.round(oy + f[0] * cell + cell / 2 - d / 2), d, d);
+  }
+  if (b.sand) {
+    const now = performance.now() / 1000;
+    const S = b.sand, cells = [].concat(
+      (S.portals || []).map(([p, d]) => ['portal', p, d]), (S.oneway || []).map(([p, d]) => ['oneway', p, d]),
+      (S.mud || []).map(p => ['mud', p]), (S.boost || []).map(p => ['boost', p]), (S.power || []).map(p => ['power', p]));
+    for (const [kind, p, arg] of cells) {
+      {
+        const r = p[0], c = p[1], it = [r, c, arg];
+        ctx.save(); ctx.translate(ox, oy);
+        if (cell >= 10) drawSandCell(ctx, kind, r, c, cell, now, it[2]);
+        else { ctx.fillStyle = {portal:'#A25FBF', mud:'#6D4C41', boost:'#FFEB3B', power:'#FFFFFF', oneway:'#4FC3F7'}[kind]; ctx.fillRect(c * cell, r * cell, Math.ceil(cell), Math.ceil(cell)); }
+        ctx.restore();
+      }
+    }
+  }
+  return g;
+}
+function pvChar(ctx, g, pos, who, now) {
+  const {cell, ox, oy} = g, x = ox + pos[1] * cell + cell / 2, y = oy + pos[0] * cell + cell / 2;
+  if (cell >= 9) { drawSprite(ctx, x, y, cell * 1.6, who, who === 'pacman' ? [0, 1] : [0, -1], now, 1, false, who === 'pacman' ? 'R' : 'G'); return; }
+  const s = Math.max(3, cell * 1.6);
+  ctx.fillStyle = who === 'pacman' ? '#E8E8E8' : '#E53935'; ctx.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), Math.ceil(s), Math.ceil(s));
+}
+function pvFog(ctx, g, b, eye) {
+  ctx.fillStyle = PVC.fog;
+  for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++)
+    if (Math.abs(r - eye[0]) + Math.abs(c - eye[1]) > 6) ctx.fillRect(g.ox + c * g.cell, g.oy + r * g.cell, Math.ceil(g.cell), Math.ceil(g.cell));
+}
+function pvText(ctx, s, x, y, col, size) { ctx.fillStyle = col || '#E8E8E8'; ctx.font = (size || 13) + 'px "WINX Terminal", monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(s, x, y); }
+function pvLoading(ctx, W, H) { ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H); pvText(ctx, '...', W / 2, H / 2, '#6E6E6E'); }
+function pvPath(b, from, to) {               // a shortest path on the picture's board (breadth-first)
+  const prev = new Map([[key(from[0], from[1]), null]]), qq = [from];
+  while (qq.length) {
+    const cur = qq.shift(); if (cur[0] === to[0] && cur[1] === to[1]) break;
+    for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = [cur[0] + d[0], cur[1] + d[1]], k = key(n[0], n[1]);
+      if (n[0] < 0 || n[1] < 0 || n[0] >= b.rows || n[1] >= b.cols || b.wallSet.has(k) || prev.has(k)) continue;
+      prev.set(k, cur); qq.push(n);
+    }
+  }
+  const out = []; let cur = to;
+  while (cur && prev.has(key(cur[0], cur[1]))) { out.unshift(cur); cur = prev.get(key(cur[0], cur[1])); }
+  return out;
+}
+function pvTree(ctx, W, H, kind, now) {        // minimax: max over min; expectimax: max over averages
+  ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+  const leaves = [[3, 9], [7, 2]], top = 14, mid = H / 2, bot = H - 12;
+  const xs = [W * .25, W * .75], lx = [[W * .12, W * .38], [W * .62, W * .88]];
+  const val = kind === 'minimax' ? leaves.map(l => Math.min(...l)) : leaves.map(l => (l[0] + l[1]) / 2);
+  const best = val[0] >= val[1] ? 0 : 1, blink = Math.floor(now * 2) % 2 === 0;
+  ctx.strokeStyle = '#3D3D3D'; ctx.lineWidth = 2;
+  for (let i = 0; i < 2; i++) {
+    ctx.strokeStyle = i === best && blink ? '#E8E8E8' : '#3D3D3D';
+    ctx.beginPath(); ctx.moveTo(W / 2, top); ctx.lineTo(xs[i], mid); ctx.stroke();
+    for (let j = 0; j < 2; j++) {
+      const pick = kind === 'minimax' ? leaves[i][j] === val[i] : true;
+      ctx.strokeStyle = pick && i === best && blink ? '#E8E8E8' : '#3D3D3D';
+      ctx.beginPath(); ctx.moveTo(xs[i], mid); ctx.lineTo(lx[i][j], bot); ctx.stroke();
+      pvText(ctx, String(leaves[i][j]), lx[i][j], bot, '#A3A3A3');
+    }
+    ctx.fillStyle = kind === 'minimax' ? '#E53935' : '#7E57C2';
+    ctx.fillRect(xs[i] - 11, mid - 8, 22, 16);
+    pvText(ctx, kind === 'minimax' ? String(val[i]) : String(val[i]), xs[i], mid, '#FFFFFF');
+  }
+  ctx.fillStyle = '#E8E8E8'; ctx.fillRect(W / 2 - 11, top - 8, 22, 16);
+  pvText(ctx, String(val[best]), W / 2, top, '#0A0A0A');
+}
+function pvFile(ctx, W, H) {
+  ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#1C1C1C'; ctx.fillRect(W / 2 - 22, 8, 44, H - 16);
+  ctx.fillStyle = '#6E6E6E'; for (let i = 0; i < 6; i++) ctx.fillRect(W / 2 - 16, 16 + i * 7, 18 + (i * 13) % 14, 3);
+  pvText(ctx, '.py', W / 2, H - 16, '#E8E8E8');
+}
+function pvSpeed(ctx, W, H, ms, now) {         // the runner crossing a corridor at this speed
+  ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+  const n = 12, cell = Math.floor(W / n), y0 = Math.floor(H / 2 - cell / 2);
+  ctx.fillStyle = PVC.wall; ctx.fillRect(0, y0 - cell, W, cell); ctx.fillRect(0, y0 + cell, W, cell);
+  const steps = Math.floor(now * 1000 / ms), pos = steps % n;
+  ctx.fillStyle = PVC.food; for (let c = pos + 1; c < n; c++) ctx.fillRect(c * cell + cell / 2 - 1, y0 + cell / 2 - 1, 2, 2);
+  drawSprite(ctx, pos * cell + cell / 2, y0 + cell / 2, cell * 1.3, 'pacman', [0, 1], now, 1, false, 'R');
+  pvText(ctx, ms + ' ms', W - 26, H - 8, '#6E6E6E', 13);
+}
+function pvTool(ctx, W, H, tool, now) {
+  ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+  const cell = Math.min(W, H) - 12, x = (W - cell) / 2, y = (H - cell) / 2;
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = '#2A2A2A'; ctx.strokeRect(.5, .5, cell - 1, cell - 1);
+  if (tool === '#') { ctx.fillStyle = '#1C1C1C'; ctx.fillRect(0, 0, cell, cell); ctx.strokeStyle = '#3D3D3D'; ctx.strokeRect(.5, .5, cell - 1, cell - 1); }
+  if (tool === '.' || '^v<>~'.includes(tool) && tool !== ' ') { const d = Math.round(cell * .14); ctx.fillStyle = '#A3A3A3'; ctx.fillRect(cell / 2 - d / 2, cell / 2 - d / 2, d, d); }
+  if (tool === 'portal') drawSandCell(ctx, 'portal', 0, 0, cell, now, '1');
+  if (ARROW_DIR[tool]) drawSandCell(ctx, 'oneway', 0, 0, cell, now, ARROW_DIR[tool]);
+  if (tool === '~') drawSandCell(ctx, 'mud', 0, 0, cell, now);
+  if (tool === '+') drawSandCell(ctx, 'boost', 0, 0, cell, now);
+  if (tool === 'o') drawSandCell(ctx, 'power', 0, 0, cell, now);
+  if (tool === 'P') drawSprite(ctx, cell / 2, cell / 2, cell, 'pacman', [0, 1], now, 1, false, 'R');
+  if (tool === 'G') drawSprite(ctx, cell / 2, cell / 2, cell, 'ghost', [0, -1], now, 1, false, 'G');
+  ctx.restore();
+}
+function pvDraw(cv, now) {
+  const W = cv.clientWidth || 84, H = cv.clientHeight || 56, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+  const [group, value] = cv.dataset.pv.split(':');
+  const tick = Math.floor(now);                           // changes once a second
+  let b;
+  switch (group) {
+    case 'board':
+      b = value === 'random' ? pvBoard('random', 'none', false, false, 1000) : pvBoard(value, 'none', false, false);
+      if (!b) return pvLoading(ctx, W, H);
+      { const g = pvMaze(ctx, W, H, b); pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now); }
+      return;
+    case 'variant':
+      b = pvBoard(pvBase(), value, false, false); if (!b) return pvLoading(ctx, W, H);
+      { const g = pvMaze(ctx, W, H, b); pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now); }
+      return;
+    case 'start':
+      b = pvBoard(pvBase(), 'none', value === 'random', false, value === 'random' ? 1000 : 0); if (!b) return pvLoading(ctx, W, H);
+      { const g = pvMaze(ctx, W, H, b); pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now); }
+      return;
+    case 'fog': {
+      b = pvBoard(pvBase(), 'none', false, false); if (!b) return pvLoading(ctx, W, H);
+      const g = pvMaze(ctx, W, H, b);
+      const side = value === 'auto' ? (tick % 2 ? 'pacman' : 'ghost') : value;
+      if (side === 'pacman') pvFog(ctx, g, b, b.pacman); else if (side === 'ghost') pvFog(ctx, g, b, b.ghost);
+      if (side !== 'ghost' || Math.abs(b.pacman[0] - b.ghost[0]) + Math.abs(b.pacman[1] - b.ghost[1]) <= 6) pvChar(ctx, g, b.pacman, 'pacman', now);
+      if (side !== 'pacman' || Math.abs(b.pacman[0] - b.ghost[0]) + Math.abs(b.pacman[1] - b.ghost[1]) <= 6) pvChar(ctx, g, b.ghost, 'ghost', now);
+      return;
+    }
+    case 'model':
+      if (value === 'file') return pvFile(ctx, W, H);
+      return pvTree(ctx, W, H, value, now);
+    case 'rules':
+      b = pvBoard(pvBase(), 'none', false, value === 'sandbox'); if (!b) return pvLoading(ctx, W, H);
+      { const g = pvMaze(ctx, W, H, b); pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now); }
+      return;
+    case 'tick': return pvSpeed(ctx, W, H, +value, now);
+    case 'speed': return pvSpeed(ctx, W, H, +($(value) ? $(value).value : 120), now);
+    case 'count': {
+      ctx.fillStyle = PVC.bg; ctx.fillRect(0, 0, W, H);
+      const n = +value, cols = Math.ceil(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols), s = Math.floor(Math.min((W - 4) / cols, (H - 4) / rows));
+      const shown = Math.min(n, Math.floor((now * n / 3) % (n + 4)));
+      for (let i = 0; i < n; i++) {
+        ctx.fillStyle = i >= shown ? '#1C1C1C' : ((i * 7919) % 10 < 7 ? '#E8E8E8' : '#E53935');
+        ctx.fillRect(2 + (i % cols) * s, 2 + Math.floor(i / cols) * s, Math.max(1, s - 1), Math.max(1, s - 1));
+      }
+      return;
+    }
+    case 'tboards': {
+      const names = (catalogue && catalogue.boards.length ? catalogue.boards : ['practice1']);
+      if (value === 'random') b = pvBoard('random', 'none', false, false, 1000);
+      else if (value === 'variants') b = pvBoard(names[0], VARS4[tick % 4], false, false);
+      else b = pvBoard(names[tick % names.length], 'none', false, false);
+      if (!b) return pvLoading(ctx, W, H);
+      { const g = pvMaze(ctx, W, H, b); pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now); }
+      return;
+    }
+    case 'tool': return pvTool(ctx, W, H, value, now);
+    case 'layer': {
+      b = pvBoard(pvBase(), 'none', false, false); if (!b) return pvLoading(ctx, W, H);
+      const g = pvMaze(ctx, W, H, b, {food: value !== 'heat'}), cl = g.cell;
+      const cellRect = (p, col) => { ctx.fillStyle = col; ctx.fillRect(g.ox + p[1] * cl, g.oy + p[0] * cl, Math.ceil(cl), Math.ceil(cl)); };
+      if (value === 'path') {
+        const target = b.food[Math.floor(b.food.length * .6)] || b.ghost, path = pvPath(b, b.pacman, target);
+        const upto = Math.floor((now * 12) % (path.length + 8));
+        path.slice(0, upto).forEach(p => cellRect(p, 'rgba(232,232,232,.55)'));
+      } else if (value === 'belief') {
+        const rad = 2 + (tick % 3);
+        for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++)
+          if (!b.wallSet.has(key(r, c)) && Math.abs(r - b.ghost[0]) + Math.abs(c - b.ghost[1]) <= rad) cellRect([r, c], 'rgba(229,57,53,.35)');
+      } else if (value === 'dead') {
+        const pk = computePockets({rows: b.rows, cols: b.cols, walls: b.wallSet});
+        ctx.save(); ctx.strokeStyle = 'rgba(229,57,53,.8)'; ctx.lineWidth = 1;
+        for (const k of pk.cells) { const [r, c] = k.split(',').map(Number); cellRect([r, c], 'rgba(229,57,53,.18)');
+          ctx.beginPath(); ctx.moveTo(g.ox + c * cl, g.oy + (r + 1) * cl); ctx.lineTo(g.ox + (c + 1) * cl, g.oy + r * cl); ctx.stroke(); }
+        ctx.restore();
+      } else if (value === 'heat') {
+        const path = pvPath(b, b.pacman, b.food[Math.floor(b.food.length * .4)] || b.ghost);
+        path.forEach((p, i) => cellRect(p, `rgba(255,${120 + Math.floor(120 * i / path.length)},0,${.75 - .5 * i / path.length})`));
+      } else if (value === 'scores') {
+        const p = b.pacman, x = g.ox + p[1] * cl + cl / 2, y = g.oy + p[0] * cl + cl / 2;
+        const dirs = [[0, -1, '-3'], [0, 1, '+8'], [-1, 0, '+2'], [1, 0, '-5']];
+        for (const [dr, dc, s] of dirs) {
+          if (b.wallSet.has(key(p[0] + dr, p[1] + dc))) continue;
+          const best = s === '+8';
+          pvText(ctx, s, x + dc * cl * 2.4, y + dr * cl * 2.2, best ? '#FFFFFF' : '#A3A3A3', 13);
+        }
+      }
+      pvChar(ctx, g, b.pacman, 'pacman', now); pvChar(ctx, g, b.ghost, 'ghost', now);
+      return;
+    }
+  }
+}
+const VARS4 = ['none', 'mirror', 'flip', 'rotate'];
+function pvDrawAll(force) {
+  const p = $('setPanel'); if (!p || !p.open || document.hidden) return;
+  const now = performance.now() / 1000;
+  document.querySelectorAll('canvas.pv').forEach(cv => { if (cv.offsetParent !== null) { try { pvDraw(cv, now); } catch (e) {} } });
+}
+setInterval(pvDrawAll, 125);
+
+// ---- a small window: create a server, or type a password
+function modalAsk(title, fields, okLabel, error) {
+  return new Promise(resolve => {
+    const m = $('modal'), box = $('mFields');
+    $('mTitle').textContent = title; $('mOk').textContent = okLabel; $('mError').textContent = error || '';
+    box.innerHTML = '';
+    for (const f of fields) {
+      const row = document.createElement('div'); row.className = 'frow col';
+      const l = document.createElement('label'); l.textContent = f.label; l.htmlFor = 'mf_' + f.id;
+      const i = document.createElement('input'); i.id = 'mf_' + f.id; i.type = f.type || 'text'; i.value = f.value || ''; i.maxLength = f.max || 24;
+      if (f.placeholder) i.placeholder = f.placeholder;
+      row.appendChild(l); row.appendChild(i); box.appendChild(row);
+    }
+    m.classList.remove('hidden');
+    const first = box.querySelector('input'); if (first) setTimeout(() => first.focus(), 30);
+    const done = v => { m.classList.add('hidden'); $('modalForm').onsubmit = null; $('mCancel').onclick = null; resolve(v); };
+    $('modalForm').onsubmit = ev => { ev.preventDefault(); const out = {}; for (const f of fields) out[f.id] = $('mf_' + f.id).value.trim(); done(out); };
+    $('mCancel').onclick = () => done(null);
+    m.onclick = ev => { if (ev.target === m) done(null); };
+  });
+}
+
 function tagOf(name) { return name === 'human' ? t('tagKeyboard') : (HOUSE.has(name) ? t('tagHouse') : t('tagStudent')); }
 
 
@@ -490,11 +1062,6 @@ let pockets = {cells:new Set(), exits:new Set()};
 let layers = {path:true, belief:true, scores:true, dead:false, heat:false};
 try { const L = JSON.parse(localStorage.getItem('arenaLayers') || 'null'); if (L) layers = Object.assign(layers, L); } catch (e) {}
 function toggleLayer(k) { layers[k] = !layers[k]; try { localStorage.setItem('arenaLayers', JSON.stringify(layers)); } catch (e) {} renderLayerChips(); showScores(); draw(); }
-function layerChips(holder, keys) {
-  holder.innerHTML = '';
-  const names = {path:'layPath', belief:'layBelief', scores:'layScores', dead:'layDead', heat:'layHeat'};
-  keys.forEach(k => { const b = document.createElement('button'); b.className = 'chip' + (layers[k] ? ' on' : ''); b.textContent = t(names[k]); b.onclick = () => toggleLayer(k); holder.appendChild(b); });
-}
 function renderLayerChips() {
   if ($('layerChips')) layerChips($('layerChips'), ['path', 'belief', 'scores', 'dead', 'heat']);
   if ($('rLayerChips')) layerChips($('rLayerChips'), ['dead', 'heat']);
@@ -900,84 +1467,159 @@ async function uploadAgent(file) {
 }
 
 // ------------------------------------------------------------------ online lobby (no server)
-// On the website the host's page runs the lobby's game with its own Python, and the other
-// players' browsers talk to it directly (WebRTC). PeerJS's free public service only
-// introduces them to each other, by the lobby code; the game itself never goes through it.
+// On the website the host's page runs the lobby's game with its own Python. The other players'
+// browsers send it their requests in one of two ways:
+//   1. directly, browser to browser (WebRTC; PeerJS's free public service introduces them), or
+//   2. through a free public MQTT broker, when a direct connection cannot be made (many Wi-Fi
+//      networks keep devices from seeing each other). The broker also carries the list of lobbies.
+// A guest tries 1 for a few seconds and falls back to 2. The host listens on both.
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const MQTT_JS = 'https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const PEER_PREFIX = 'paccore-lobby-';
-const net = {peer: null, conn: null, remote: false, pending: new Map(), seq: 0, misses: 0};
-function peerOptions() {        // ?peerhost=&peerport= points at another PeerJS server (for testing)
-  const q = new URLSearchParams(location.search);
+const T_DIR = 'paccore/v2/lobbies/', T_RPC = 'paccore/v2/rpc/';
+const DIRECT_WAIT = 5000;
+const net = {role: null, code: null, peer: null, conn: null, via: null, pending: new Map(), seq: 0, misses: 0,
+             me: 'c' + Math.random().toString(36).slice(2, 12), auth: '', passHash: '', name: '', locked: false};
+const q = new URLSearchParams(location.search);       // ?peerhost=, ?mqtt=, ?peerjs=, ?mqttjs= : test servers
+function peerOptions() {
   return q.get('peerhost') ? {host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: '/', secure: q.get('peersecure') === '1'} : {};
 }
-function loadPeerJS() {
-  if (window.Peer) return Promise.resolve();
-  const src = new URLSearchParams(location.search).get('peerjs') || PEERJS;
-  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('peerjs')); document.head.appendChild(sc); });
+function brokerUrls() { return q.get('mqtt') ? [q.get('mqtt')] : BROKERS; }
+function loadScript(src, globalName) {
+  if (window[globalName]) return Promise.resolve();
+  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error(globalName)); document.head.appendChild(sc); });
 }
-function netClose() {
-  dirHostStop();
-  for (const p of net.pending.values()) p.fail(new Error('closed'));
-  net.pending.clear();
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.peer = net.conn = null; net.remote = false;
+const loadPeerJS = () => loadScript(q.get('peerjs') || PEERJS, 'Peer');
+const loadMQTT = () => loadScript(q.get('mqttjs') || MQTT_JS, 'mqtt');
+async function passHash(code, pass) {
+  if (!pass) return '';
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('paccore:' + code + ':' + pass));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-function peerReady(peer) {
-  return new Promise((ok, fail) => {
-    const tm = setTimeout(() => fail(new Error('timeout')), 15000);
-    peer.on('open', () => { clearTimeout(tm); ok(); });
-    peer.on('error', err => { clearTimeout(tm); fail(err); });
+
+// ---- the broker connections (shared: the list, the host's notice, the relay)
+const mq = {clients: [], loading: null};
+function mqttClient(url, extra) {
+  const c = mqtt.connect(url, Object.assign({protocolVersion: 4, clean: true, connectTimeout: 8000, reconnectPeriod: 4000,
+                                             clientId: 'paccore_' + Math.random().toString(16).slice(2, 12)}, extra || {}));
+  c.on('error', () => {});
+  c.on('message', (topic, payload, packet) => mqMessage(c, topic, payload, packet));
+  return c;
+}
+function mqStart() {
+  if (mq.clients.length) return Promise.resolve();
+  if (!mq.loading) mq.loading = loadMQTT().then(() => {
+    for (const url of brokerUrls()) {
+      const c = mqttClient(url);
+      c.on('connect', () => { c.subscribe(T_DIR + '+'); c.subscribe(T_RPC + '+/res/' + net.me); if (net.role === 'host') c.subscribe(T_RPC + net.code + '/req'); });
+      mq.clients.push(c);
+    }
+  }).finally(() => { mq.loading = null; });
+  return mq.loading;
+}
+function mqConnected() { return mq.clients.filter(c => c.connected); }
+function mqWaitConnected(ms) {
+  return new Promise(ok => {
+    const t0 = Date.now(), tick = () => (mqConnected().length || Date.now() - t0 > ms) ? ok(mqConnected().length > 0) : setTimeout(tick, 100);
+    tick();
   });
 }
-async function hostOpen(code) {               // the host: answer the guests' requests with our Python
-  await loadPeerJS(); netClose();
-  const peer = new Peer(PEER_PREFIX + code, peerOptions()); net.peer = peer;
-  peer.on('connection', conn => {
-    conn.on('data', m => {
-      if (!m || m.id == null || typeof m.path !== 'string' || !m.path.startsWith('/api/lobby/')) return;
-      let res;
-      try { res = pyCall(m.method === 'POST' ? 'POST' : 'GET', m.path, typeof m.body === 'string' ? m.body : ''); }
-      catch (e) { res = JSON.stringify({error: String(e)}); }
-      conn.send({id: m.id, res});
-    });
-  });
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });   // stay findable
-  await peerReady(peer);
+function mqMessage(client, topic, payload, packet) {
+  if (topic.startsWith(T_DIR)) return dirMessage(topic, payload, packet);
+  if (!topic.startsWith(T_RPC)) return;
+  let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+  const rest = topic.slice(T_RPC.length).split('/');            // CODE/req  or  CODE/res/ME
+  if (rest[1] === 'req' && net.role === 'host' && rest[0] === net.code && m && typeof m.from === 'string' && /^c[a-z0-9]{4,16}$/.test(m.from)) {
+    const res = hostHandle(m);
+    if (res != null) client.publish(T_RPC + net.code + '/res/' + m.from, JSON.stringify({id: m.id, res}));
+  } else if (rest[1] === 'res' && rest[2] === net.me && net.via === 'mqtt') {
+    gotReply(m);
+  }
 }
-async function guestConnect(code) {           // a guest: send every lobby request to the host
-  await loadPeerJS(); netClose();
-  const peer = new Peer(undefined, peerOptions()); net.peer = peer;
-  await peerReady(peer);
-  const conn = peer.connect(PEER_PREFIX + code, {reliable: true, serialization: 'json'});
-  await new Promise((ok, fail) => {
-    const tm = setTimeout(() => fail(new Error('no host')), 12000);
-    conn.on('open', () => { clearTimeout(tm); ok(); });
-    conn.on('error', err => { clearTimeout(tm); fail(err); });
-    peer.on('error', err => { clearTimeout(tm); fail(err); });
-  });
-  conn.on('data', m => { const p = m && net.pending.get(m.id); if (p) { net.pending.delete(m.id); net.misses = 0; p.ok(m.res); } });
-  conn.on('close', netLost);
-  net.conn = conn; net.remote = true;
+
+// ---- the host
+function hostHandle(m) {          // one request from a guest, answered by our Python
+  if (!m || m.id == null || typeof m.path !== 'string' || !m.path.startsWith('/api/lobby/') || m.path.startsWith('/api/lobby/create')) return null;
+  if (m.path.startsWith('/api/lobby/join') && net.passHash && m.auth !== net.passHash) return JSON.stringify({error: 'password', needPass: true});
+  try { return pyCall(m.method === 'POST' ? 'POST' : 'GET', m.path, typeof m.body === 'string' ? m.body : ''); }
+  catch (e) { return JSON.stringify({error: String(e)}); }
 }
-function netLost() {                          // the host closed the page or the connection died
+async function hostOpen(code, name, pass) {
   netClose();
-  if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } }
+  net.role = 'host'; net.code = code; net.name = name; net.locked = !!pass; net.passHash = await passHash(code, pass);
+  await mqStart().catch(() => {});
+  for (const c of mqConnected()) c.subscribe(T_RPC + code + '/req');
+  dirHostStart(code);
+  loadPeerJS().then(() => {                        // the direct way too (best effort)
+    if (net.role !== 'host' || net.code !== code) return;
+    const peer = new Peer(PEER_PREFIX + code, peerOptions()); net.peer = peer;
+    peer.on('error', () => {});
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('connection', conn => conn.on('data', m => { const res = hostHandle(m); if (res != null) conn.send({id: m.id, res}); }));
+  }).catch(() => {});
+  if (!(await mqWaitConnected(8000)) ) throw Object.assign(new Error('net'), {type: 'network'});
+}
+
+// ---- a guest
+async function guestConnect(code, pass) {
+  netClose();
+  net.role = 'guest'; net.code = code; net.auth = await passHash(code, pass);
+  // 1. directly, if this network allows it (?direct=0 skips it, to test the relay)
+  try {
+    if (q.get('direct') === '0') throw new Error('skip');
+    await loadPeerJS();
+    const peer = new Peer(undefined, peerOptions()); net.peer = peer;
+    await new Promise((ok, fail) => { const tm = setTimeout(() => fail(new Error('peer')), DIRECT_WAIT); peer.on('open', () => { clearTimeout(tm); ok(); }); peer.on('error', e => { clearTimeout(tm); fail(e); }); });
+    const conn = peer.connect(PEER_PREFIX + code, {reliable: true, serialization: 'json'});
+    await new Promise((ok, fail) => { const tm = setTimeout(() => fail(new Error('direct')), DIRECT_WAIT); conn.on('open', () => { clearTimeout(tm); ok(); }); conn.on('error', e => { clearTimeout(tm); fail(e); }); peer.on('error', e => { clearTimeout(tm); fail(e); }); });
+    conn.on('data', gotReply);
+    conn.on('close', () => { if (net.via === 'p2p') netLost(); });
+    net.conn = conn; net.via = 'p2p';
+    return;
+  } catch (e) {
+    if (net.peer) { try { net.peer.destroy(); } catch (x) {} net.peer = null; }
+  }
+  // 2. through the broker
+  await mqStart().catch(() => {});
+  if (!(await mqWaitConnected(8000))) throw Object.assign(new Error('net'), {type: 'network'});
+  net.via = 'mqtt';
+}
+function gotReply(m) {
+  const p = m && net.pending.get(m.id);
+  if (p) { net.pending.delete(m.id); net.misses = 0; p.ok(m.res); }
 }
 function remoteCall(method, path, body) {
   return new Promise((ok, fail) => {
-    if (!net.conn) return fail(new Error('no host'));
-    const id = ++net.seq; net.pending.set(id, {ok, fail});
-    net.conn.send({id, method, path, body});
+    const id = ++net.seq, msg = {id, from: net.me, method, path, body, auth: net.auth};
+    if (net.via === 'p2p' && net.conn) net.conn.send(msg);
+    else if (net.via === 'mqtt') { const c = mqConnected()[0]; if (!c) return fail(new Error('offline')); c.publish(T_RPC + net.code + '/req', JSON.stringify(msg)); }
+    else return fail(new Error('no host'));
+    net.pending.set(id, {ok, fail});
     setTimeout(() => {
       const p = net.pending.get(id); if (!p) return;
       net.pending.delete(id); p.fail(new Error('timeout'));
-      if (++net.misses >= 2 && net.remote) netLost();          // two unanswered requests in a row: the host is gone
-    }, 3500);
+      if (++net.misses >= 3 && lob.code) netLost();          // three unanswered requests in a row: the host is gone
+    }, 4000);
   });
 }
+function netLost() {                                       // the host closed the page or the connection died
+  netClose();
+  if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } }
+}
+function netClose() {
+  dirHostStop();
+  if (net.role === 'host' && net.code) for (const c of mqConnected()) { try { c.unsubscribe(T_RPC + net.code + '/req'); } catch (e) {} }
+  for (const p of net.pending.values()) p.fail(new Error('closed'));
+  net.pending.clear();
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  Object.assign(net, {role: null, code: null, peer: null, conn: null, via: null, misses: 0, auth: '', passHash: '', name: '', locked: false});
+}
+
+// ---- invites
 function inviteLink(code) { return location.origin + location.pathname + '?lobby=' + code; }
 function netAutoJoin() {                       // opened from an invite link: one button to join
-  const code = (new URLSearchParams(location.search).get('lobby') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const code = (q.get('lobby') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (code.length !== 4) return;
   setMode('lobby');
   const b = $('btnInvited'); b.dataset.code = code; b.textContent = t('lJoinInvited', {c: code}); b.classList.remove('hidden');
@@ -993,77 +1635,36 @@ async function copyInvite() {                  // one button: the phone's share 
   try {
     await navigator.clipboard.writeText(url);
     const btn = $('btnInvite'); btn.textContent = t('lCopied'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = t('lCopyInvite'); }, 2000);
-  }
-  catch (e) { window.prompt(t('lCopyManual'), url); }
+  } catch (e) { window.prompt(t('lCopyManual'), url); }
 }
 
-// The list of open lobbies. With no server of our own, every host announces its lobby on a free
-// public MQTT broker (a notice board: a few bytes every 5 s), and the Lobby tab reads that board.
-// Two brokers, in case one is down. The game itself still goes browser to browser.
-const MQTT_JS = 'https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js';
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-const DIR_TOPIC = 'paccore/v1/lobbies/';
-const lobbyDir = {clients: [], loading: null, seen: new Map(), host: [], topic: null, last: '', lastAt: 0};
-function brokerUrls() { const q = new URLSearchParams(location.search).get('mqtt'); return q ? [q] : BROKERS; }
-function loadMQTT() {
-  if (window.mqtt) return Promise.resolve();
-  const src = new URLSearchParams(location.search).get('mqttjs') || MQTT_JS;
-  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('mqtt')); document.head.appendChild(sc); });
-}
-function mqttClient(url, extra) {
-  const c = mqtt.connect(url, Object.assign({protocolVersion: 4, clean: true, connectTimeout: 8000, reconnectPeriod: 5000,
-                                             clientId: 'paccore_' + Math.random().toString(16).slice(2, 12)}, extra || {}));
-  c.on('error', () => {});
-  return c;
-}
-function dirListen() {
-  if (lobbyDir.clients.length || lobbyDir.loading) return;
-  lobbyDir.loading = loadMQTT().then(() => {
-    for (const url of brokerUrls()) {
-      const c = mqttClient(url);
-      c.on('connect', () => c.subscribe(DIR_TOPIC + '+'));
-      c.on('message', (topic, payload, packet) => dirMessage(topic, payload, packet));
-      lobbyDir.clients.push(c);
-    }
-  }).catch(() => {}).finally(() => { lobbyDir.loading = null; });
-}
+// ---- the list of open lobbies: each host posts a small notice (name, host, players) every 5 s
+const lobbyDir = {seen: new Map(), host: [], topic: null, last: '', lastAt: 0};
+function dirListen() { mqStart().catch(() => {}); }
 function dirMessage(topic, payload, packet) {
-  const code = topic.slice(DIR_TOPIC.length);
+  const code = topic.slice(T_DIR.length);
   if (!/^[A-Z]{4}$/.test(code)) return;
   const text = payload.toString();
   if (!text) { lobbyDir.seen.delete(code); renderNetList(); return; }      // the host closed it
   let m; try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || m.code !== code || typeof m.t !== 'number') return;
   if (packet && packet.retain && Math.abs(Date.now() - m.t) > 45000) return;   // an old notice left behind
-  lobbyDir.seen.set(code, {code, host: String(m.host || '').slice(0, 20), players: Math.max(1, Math.min(9, m.players | 0)),
-                           running: !!m.running, board: String(m.board || '').slice(0, 24), rules: m.rules === 'sandbox' ? 'sandbox' : 'normal', got: Date.now()});
+  lobbyDir.seen.set(code, {code, name: String(m.name || '').slice(0, 24), host: String(m.host || '').slice(0, 20),
+                           players: Math.max(1, Math.min(9, m.players | 0)), running: !!m.running, locked: !!m.locked,
+                           board: String(m.board || '').slice(0, 24), rules: m.rules === 'sandbox' ? 'sandbox' : 'normal', got: Date.now()});
   renderNetList();
 }
-function renderNetList() {
-  if (mode !== 'lobby' || lob.code) return;
-  const h = $('lList'), f = ($('lCode').value || '').trim().toUpperCase(), now = Date.now();
-  for (const [k, l] of lobbyDir.seen) if (now - l.got > 15000) lobbyDir.seen.delete(k);     // no heartbeat for 15 s: gone
-  const all = [...lobbyDir.seen.values()].sort((a, b) => a.code < b.code ? -1 : 1);
-  const items = all.filter(l => !f || l.code.includes(f) || l.host.toUpperCase().includes(f));
-  h.innerHTML = '';
-  if (!items.length) {
-    const sp = document.createElement('span'); sp.className = 'small';
-    sp.textContent = t(all.length ? 'lNoMatch' : (lobbyDir.clients.some(c => c.connected) ? 'lNoLobbies' : 'lListLoading'));
-    h.appendChild(sp); return;
-  }
-  for (const it of items) {
-    const b = document.createElement('button'); b.className = 'chip';
-    b.textContent = `${it.code} · ${it.host} · ${t('lCount', {n: it.players})} · ${it.board}${it.rules === 'sandbox' ? ' · ' + t('rulesSand') : ''} · ${t(it.running ? 'lPlaying' : 'lWaiting')}`;
-    b.onclick = () => lobbyJoin(it.code);
-    h.appendChild(b);
-  }
+function netLobbies() {
+  const now = Date.now();
+  for (const [k, l] of lobbyDir.seen) if (now - l.got > 15000) lobbyDir.seen.delete(k);     // no notice for 15 s: gone
+  return [...lobbyDir.seen.values()].sort((a, b) => (a.name || a.code) < (b.name || b.code) ? -1 : 1);
 }
-function dirHostStart(code) {                  // the host: put the lobby on the board, take it off when we go
+function dirHostStart(code) {
   dirHostStop();
-  return loadMQTT().then(() => {
-    const topic = DIR_TOPIC + code; lobbyDir.topic = topic;
+  loadMQTT().then(() => {
+    const topic = T_DIR + code; lobbyDir.topic = topic;
     for (const url of brokerUrls()) {
-      const c = mqttClient(url, {will: {topic, payload: '', retain: true, qos: 0}});
+      const c = mqttClient(url, {will: {topic, payload: '', retain: true, qos: 0}});   // the broker clears it if we vanish
       c.on('connect', () => dirAnnounce(true));
       lobbyDir.host.push(c);
     }
@@ -1073,8 +1674,8 @@ function dirAnnounce(force) {
   const st = lob.st;
   if (!lobbyDir.topic || !st || st.host !== lob.player) return;
   const host = st.players.find(p => p.id === st.host);
-  const info = JSON.stringify({code: st.code, host: host ? host.name : '', players: st.players.length, running: !!st.running,
-                               board: st.settings.board, rules: st.settings.rules});
+  const info = JSON.stringify({code: st.code, name: net.name, host: host ? host.name : '', players: st.players.length, running: !!st.running,
+                               locked: net.locked, board: st.settings.board, rules: st.settings.rules});
   const now = Date.now();
   if (!force && info === lobbyDir.last && now - lobbyDir.lastAt < 5000) return;
   lobbyDir.last = info; lobbyDir.lastAt = now;
@@ -1085,9 +1686,9 @@ function dirHostStop() {
   for (const c of lobbyDir.host) { try { if (c.connected && lobbyDir.topic) c.publish(lobbyDir.topic, '', {retain: true, qos: 0}); c.end(false); } catch (e) {} }
   lobbyDir.host = []; lobbyDir.topic = null; lobbyDir.last = '';
 }
-window.addEventListener('pagehide', () => { dirHostStop(); if (net.peer) { try { net.peer.destroy(); } catch (e) {} } });
+window.addEventListener('pagehide', () => { if (lob.code && net.role === 'host') netClose(); });
 async function api(path, body) {
-  if (pyCall && net.remote && path.startsWith('/api/lobby/') && !path.startsWith('/api/lobby/list'))
+  if (pyCall && net.role === 'guest' && net.via && path.startsWith('/api/lobby/') && !path.startsWith('/api/lobby/list'))
     return JSON.parse(await remoteCall(body ? 'POST' : 'GET', path, body ? JSON.stringify(body) : ''));
   if (pyCall) return JSON.parse(pyCall(body ? 'POST' : 'GET', path, body ? JSON.stringify(body) : ''));
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
@@ -1127,6 +1728,8 @@ function renderLive() {
   chips($('startChips'), [{value:'fixed',label:t('startFixed')},{value:'random',label:t('startRandom')}], sel.start, v => { sel.start = v; renderLive(); previewBoard(); });
   $('btnReroll').classList.toggle('hidden', sel.board === 'custom' || !(sel.board === 'random' || sel.start === 'random'));
   $('boardName').textContent = sel.boardData ? sel.boardData.name : '';
+  $('setSummary').textContent = [sel.board === 'random' ? t('boardRandom') : sel.board, sel.board === 'random' || sel.board === 'custom' ? '' : (sel.variant !== 'none' ? sel.variant : ''),
+    sel.start === 'random' ? t('startRandom') : '', t('fog') + ': ' + sel.fog].filter(Boolean).join(' · ');
   chips($('fogChips'), [{value:'auto',label:t('fogAuto')},{value:'none',label:t('fogNone')},{value:'pacman',label:t('fogPac')},{value:'ghost',label:t('fogGhost')}], sel.fog,
         v => { sel.fog = v; renderLive(); if (view && isLive()) { fogSide = effectiveFog(); draw(); } });
 }
@@ -1154,11 +1757,14 @@ function setMode(m) {
   $('liveBar').classList.toggle('hidden', !(m === 'live' || m === 'sand')); $('replayBar').classList.toggle('hidden', m!=='replay');
   $('tourBar').classList.toggle('hidden', m!=='tour'); $('editBar').classList.toggle('hidden', m!=='edit'); $('lobbyBar').classList.toggle('hidden', m!=='lobby');
   $('rSlider').classList.toggle('hidden', m!=='replay');
+  $('actLive').classList.toggle('hidden', !(m === 'live' || m === 'sand')); $('actReplay').classList.toggle('hidden', m !== 'replay');
+  $('actTour').classList.toggle('hidden', m !== 'tour'); $('actEdit').classList.toggle('hidden', m !== 'edit');
+  $('lobbyCard').classList.toggle('hidden', m !== 'lobby'); $('setPanel').classList.toggle('hidden', m === 'lobby' && !lob.code);
   $('boardCard').classList.toggle('hidden', m==='tour'); $('tourCard').classList.toggle('hidden', m!=='tour');
   $('statusCard').classList.toggle('hidden', m==='tour');
   $('statusRow').classList.toggle('hidden', m==='edit'); $('log').classList.toggle('hidden', m==='edit');
   $('board').classList.toggle('editing', m==='edit');
-  $('log').innerHTML=''; setResult(null); think = {pacman:null, ghost:null}; showScores();
+  $('log').innerHTML=''; setResult(null); think = {pacman:null, ghost:null}; showScores(); $('setSummary').textContent = '';
   if (m === 'live' || m === 'sand') { if (m === 'live' && sel.board === 'custom' && sel.custom && /[123^v<>~+o]/.test(sel.custom)) sel.board = catalogue.boards[0] || 'random';
     sel.boardData = null; setHint(m === 'sand' ? 'hintSand' : 'hintPick'); renderLive(); previewBoard(); }
   else if (m === 'replay') { setHint('hintReplay'); renderReplayLists(); }
@@ -1190,6 +1796,8 @@ async function startLive() {
   live.id = res.id; live.humans = {pacman: sel.pacman==='human', ghost: sel.ghost==='human'}; live.paused = false;
   live.maxTicks = res.rules ? res.rules.max_ticks : 300;
   live.held = {pacman:[], ghost:[]};
+  foldPanelOnPhone();
+  $('dpad').classList.toggle('hidden', !((live.humans.pacman || live.humans.ghost) && matchMedia('(pointer: coarse)').matches));
   labels = res.labels; setBoard(res.board); view = res.view; fogSide = effectiveFog();
   setAnim(null, view, +$('tickMs').value);
   $('log').innerHTML=''; setResult(null);
@@ -1391,6 +1999,7 @@ function renderTour() {
 }
 function esc(x) { return String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 async function startTour() {
+  foldPanelOnPhone();
   if (!server || tour.running) return;
   if (!sel.pacman || !sel.ghost || sel.pacman === 'human' || sel.ghost === 'human') { tour.data = null; tour.msg = 'tNeedAgents'; renderTour(); return; }
   tour.msg = null; tour.stopped = false; tour.pac = sel.pacman; tour.gho = sel.ghost;
@@ -1569,26 +2178,50 @@ function lobbyName() {
   return n;
 }
 async function lobbyCreate() {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await api('/api/lobby/create', {name: lobbyName()}); if (!r.code) return;
+  const me = lobbyName();
+  let srv = {name: t('mSrvDefault', {n: me}), pass: ''};
+  if (pyCall) {                                   // on the website: name the server, maybe a password
+    srv = await modalAsk(t('mCreateTitle'), [
+      {id: 'name', label: t('mSrvName'), value: t('mSrvDefault', {n: me}), max: 24},
+      {id: 'pass', label: t('mPass'), type: 'password', placeholder: t('mPassOpt'), max: 24}], t('lCreate'));
+    if (!srv) return;
+    srv.name = srv.name || t('mSrvDefault', {n: me});
+  }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await api('/api/lobby/create', {name: me}); if (!r.code) return;
     if (pyCall) {
+      if (lobbyDir.seen.has(r.code)) { await api('/api/lobby/leave', {code: r.code, player: r.player}).catch(() => {}); continue; }   // that code is in use online
       setHint('lConnecting');
-      try { await hostOpen(r.code); }
-      catch (e) { await api('/api/lobby/leave', {code: r.code, player: r.player}).catch(() => {}); netClose();
-        if (e && e.type === 'unavailable-id') continue;          // that code is taken online: try another
-        setHint('lNetFail', {}, 'hint need'); return; }
+      try { await hostOpen(r.code, srv.name, srv.pass); }
+      catch (e) { await api('/api/lobby/leave', {code: r.code, player: r.player}).catch(() => {}); netClose(); setHint('lNetFail', {}, 'hint need'); return; }
     }
-    lob.code = r.code; lob.player = r.player; lobbyEnter(); if (pyCall) dirHostStart(r.code); return;
+    lob.code = r.code; lob.player = r.player; lob.srvName = srv.name; lob.locked = !!srv.pass; lobbyEnter(); return;
   }
 }
-async function lobbyJoin(code) {
-  code = (code || $('lCode').value || '').trim().toUpperCase(); if (!code) return;
+async function lobbyJoin(code, info) {
+  code = (code || $('lCode').value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (!code) return;
+  info = info || lobbyDir.seen.get(code) || {};
+  let pass = '';
+  if (pyCall && info.locked) {
+    const a = await modalAsk(t('mJoinTitle', {s: info.name || code}), [{id: 'pass', label: t('mPass'), type: 'password', max: 24}], t('lJoin'));
+    if (!a) return; pass = a.pass;
+  }
   if (pyCall) {
     setHint('lConnecting');
-    try { await guestConnect(code); } catch (e) { netClose(); $('lPlayers').textContent = ''; setHint(e && e.type === 'network' || e && e.message === 'peerjs' ? 'lNetFail' : 'lNoHost', {c: code}, 'hint need'); return; }
+    try { await guestConnect(code, pass); }
+    catch (e) { netClose(); setHint('lNetFail', {}, 'hint need'); return; }
   }
-  const r = await api('/api/lobby/join', {code, name: lobbyName()});
-  if (r.code) { lob.code = r.code; lob.player = r.player; lobbyEnter(); } else { $('lPlayers').textContent = r.error || ''; }
+  let r;
+  for (let tries = 0; tries < 4; tries++) {
+    try { r = await api('/api/lobby/join', {code, name: lobbyName()}); }
+    catch (e) { if (pyCall) netClose(); setHint('lNoHost', {c: code}, 'hint need'); return; }
+    if (!r.needPass) break;
+    const a = await modalAsk(t('mJoinTitle', {s: info.name || code}), [{id: 'pass', label: t('mPass'), type: 'password', max: 24}], t('lJoin'), pass ? t('mPassWrong') : '');
+    if (!a) { netClose(); setHint('hintLobby'); return; }
+    pass = a.pass; net.auth = await passHash(code, pass);
+  }
+  if (r && r.code) { lob.code = r.code; lob.player = r.player; lob.srvName = info.name || ''; lob.locked = !!info.locked; $('btnInvited').classList.add('hidden'); lobbyEnter(); }
+  else { if (pyCall) netClose(); setHint(r && r.error === 'no such lobby' ? 'lNoHost' : 'lNetFail', {c: code}, 'hint need'); }
 }
 function lobbyEnter() { lob.boardSeq = -1; lob.since = 0; lob.st = null; lobbySave(); $('log').innerHTML = ''; setResult(null); lobbyPoll(); renderLobby(); }
 async function lobbyLeave() {
@@ -1596,6 +2229,91 @@ async function lobbyLeave() {
   lob.code = lob.player = lob.st = null; lobbySave(); if (lob.timer) clearTimeout(lob.timer);
   if (pyCall) netClose(); $('btnInvited').classList.add('hidden');
   view = null; board = null; draw(); renderLobby(); lobbyListPoll();
+}
+// the list of servers: online ones on the website, the local server's own when run with arena.py
+function renderServerList(items) {
+  const h = $('lList'), f = ($('lCode').value || '').trim().toUpperCase();
+  const shown = items.filter(it => !f || it.code.includes(f) || String(it.name || '').toUpperCase().includes(f) || String(it.host || '').toUpperCase().includes(f));
+  h.innerHTML = '';
+  if (!shown.length) {
+    const d = document.createElement('div'); d.className = 'small empty';
+    d.textContent = t(items.length ? 'lNoMatch' : (!pyCall || mqConnected().length ? 'lNoLobbies' : 'lListLoading'));
+    h.appendChild(d); return;
+  }
+  for (const it of shown) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'item srv';
+    const l = document.createElement('span'); l.className = 'sname';
+    l.textContent = (it.locked ? '[*] ' : '') + (it.name || it.code);
+    const s = document.createElement('span'); s.className = 'sinfo';
+    s.textContent = `${it.code} · ${it.host} · ${t('lCount', {n: it.players})}${it.board ? ' · ' + it.board : ''}`;
+    const tg = document.createElement('span'); tg.className = 'tag';
+    tg.textContent = t(it.running ? 'lPlaying' : 'lWaiting') + (it.locked ? ' · ' + t('lLocked') : '');
+    const left = document.createElement('span'); left.className = 'scol'; left.appendChild(l); left.appendChild(s);
+    b.appendChild(left); b.appendChild(tg);
+    b.onclick = () => lobbyJoin(it.code, it);
+    h.appendChild(b);
+  }
+}
+function renderNetList() { if (mode === 'lobby' && !lob.code) renderServerList(netLobbies()); }
+async function lobbyListPoll() {
+  if (lob.listTimer) clearTimeout(lob.listTimer);
+  if (mode !== 'lobby' || lob.code || !server) return;
+  if (pyCall) { dirListen(); renderNetList(); lob.listTimer = setTimeout(lobbyListPoll, 1000); return; }
+  try { renderServerList(await api('/api/lobby/list')); } catch (e) {}
+  lob.listTimer = setTimeout(lobbyListPoll, 1500);
+}
+function renderLobby() {
+  if (mode !== 'lobby') return;
+  const st = lob.st, inLobby = !!(lob.code && st), host = inLobby && st.host === lob.player;
+  $('lCode').placeholder = t('lSearchPh');
+  try { if (!$('lName').value) $('lName').value = localStorage.getItem('arenaName') || ''; } catch (e) {}
+  $('lOut').classList.toggle('hidden', inLobby); $('lIn').classList.toggle('hidden', !inLobby);
+  document.querySelectorAll('.lhost').forEach(el => el.classList.toggle('hidden', !host));
+  $('lGuest').classList.toggle('hidden', !inLobby || host);
+  $('setPanel').classList.toggle('hidden', !inLobby);
+  $('boardCard').classList.toggle('hidden', !inLobby); $('statusRow').classList.toggle('hidden', !inLobby); $('log').classList.toggle('hidden', !inLobby);
+  $('lLan').textContent = pyCall ? '' : (lob.lan ? t('lLan', {u: lob.lan}) : (location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? t('lLocal') : ''));
+  if (!inLobby) {
+    listItems($('pacList'), [], null, () => {}); listItems($('ghostList'), [], null, () => {});
+    if (!$('btnInvited').classList.contains('hidden')) setHint('lInvited', {c: $('btnInvited').dataset.code}, 'hint need');
+    else if (!/^l(Gone|NoHost|NetFail|Connecting)$/.test(hintState.key)) setHint('hintLobby');
+    $('dpad').classList.add('hidden'); return;
+  }
+  const S = st.settings;
+  if (pyCall && host) dirAnnounce(false);
+  $('setSummary').textContent = t('lSummary', {b: S.board === 'random' ? t('boardRandom') : S.board === 'custom' ? t('boardCustom') : S.board,
+                                              r: S.rules === 'sandbox' ? t('rulesSand') : t('rulesNormal'), k: S.tick_ms});
+  $('lCodeShow').textContent = st.code;
+  $('lSrvName').textContent = (lob.locked ? '[*] ' : '') + (lob.srvName || '');
+  $('lPlayers').textContent = t('lPlayers', {p: st.players.map(p => p.name + (p.id === st.host ? ' ★' : '') + (p.id === lob.player ? ' ' + t('lYou') : '')).join(', ')});
+  const people = st.players.map(p => ({value: 'p:' + p.id, label: p.name + (p.id === lob.player ? ' ' + t('lYou') : ''), tag: p.id === st.host ? t('lHostTag') : t('lPlayerTag')}));
+  const agentItems = side => catalogue.agents.filter(a => a.side !== (side === 'pacman' ? 'ghost' : 'pacman')).map(a => ({value: 'a:' + a.name, label: a.label, tag: a.kind === 'house' ? t('tagHouse') : t('tagStudent')}));
+  const pick = side => v => { if (host && !st.running) lobbySet({[side]: v}); };
+  listItems($('pacList'), people.concat(agentItems('pacman')), S.pacman, pick('pacman'));
+  listItems($('ghostList'), people.concat(agentItems('ghost')), S.ghost, pick('ghost'));
+  if (host) {
+    const boards = catalogue.boards.map(b => ({value:b, label:b})).concat([{value:'random', label:t('boardRandom')}]).concat(sel.custom ? [{value:'custom', label:t('boardCustom')}] : []);
+    const sig = JSON.stringify([S, lang, boards.length]);
+    if (sig !== lob.chipSig) {                   // only rebuild the blocks when something changed
+      lob.chipSig = sig;
+      chips($('lBoardChips'), boards, S.board, v => lobbySet(v === 'custom' ? {board: v, board_text: sel.custom, rules: /[123^v<>~+o]/.test(sel.custom) ? 'sandbox' : S.rules} : {board: v}));
+      chips($('lVarChips'), [{value:'none',label:t('varNone')},{value:'mirror',label:t('varMirror')},{value:'flip',label:t('varFlip')},{value:'rotate',label:t('varRotate')}], S.variant, v => lobbySet({variant: v}));
+      chips($('lStartChips'), [{value:'fixed',label:t('startFixed')},{value:'random',label:t('startRandom')}], S.start, v => lobbySet({start: v}));
+      chips($('lRulesChips'), [{value:'normal',label:t('rulesNormal')},{value:'sandbox',label:t('rulesSand')}], S.rules, v => lobbySet({rules: v}));
+      chips($('lTickChips'), [80, 120, 180, 250].map(n => ({value:n, label:n + ' ' + t('msTick')})), S.tick_ms, v => lobbySet({tick_ms: v}));
+    }
+    $('lVarG').classList.toggle('hidden', S.board === 'random' || S.board === 'custom');
+    $('btnLStart').disabled = false; $('btnLStop').disabled = !st.running;
+  } else {
+    lob.chipSig = null;
+    $('lSummary').textContent = t('lSummary', {b: S.board === 'random' ? t('boardRandom') : S.board === 'custom' ? t('boardCustom') : S.board,
+                                               r: S.rules === 'sandbox' ? t('rulesSand') : t('rulesNormal'), k: S.tick_ms});
+  }
+  const role = myRole();
+  $('dpad').classList.toggle('hidden', !(st.running && role));
+  if (st.running && role) { setHint('hintLobbyPlay', {s: t(role === 'pacman' ? 'sidePac' : 'sideGhost')}, 'hint need'); if (!lob.folded) { lob.folded = true; foldPanelOnPhone(); } }
+  else if (st.running) setHint('hintLobbyWatch');
+  else { lob.folded = false; setHint(host ? 'hintLobbyHost' : 'hintLobbyWait'); }
 }
 async function lobbyAct(action) { if (lob.code) await api('/api/lobby/' + action, {code: lob.code, player: lob.player}); }
 async function lobbySet(patch) { if (lob.code) { await api('/api/lobby/settings', {code: lob.code, player: lob.player, settings: patch}); } }
@@ -1627,61 +2345,6 @@ async function lobbyPoll() {
   } catch (e) {}
   lob.timer = setTimeout(lobbyPoll, mode === 'lobby' ? 70 : 2000);
 }
-async function lobbyListPoll() {
-  if (lob.listTimer) clearTimeout(lob.listTimer);
-  if (mode !== 'lobby' || lob.code || !server) return;
-  if (pyCall) { dirListen(); renderNetList(); lob.listTimer = setTimeout(lobbyListPoll, 1000); return; }
-  try {
-    const items = await api('/api/lobby/list');
-    const h = $('lList'); h.innerHTML = '';
-    const f = ($('lCode').value || '').trim().toUpperCase();
-    if (!items.length) { const sp = document.createElement('span'); sp.className = 'small'; sp.textContent = t('lNoLobbies'); h.appendChild(sp); }
-    items.filter(it => !f || it.code.includes(f) || String(it.host).toUpperCase().includes(f)).forEach(it => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = `${it.code} · ${it.host} (${it.players})`; b.onclick = () => lobbyJoin(it.code); h.appendChild(b); });
-  } catch (e) {}
-  lob.listTimer = setTimeout(lobbyListPoll, 1500);
-}
-function renderLobby() {
-  if (mode !== 'lobby') return;
-  const st = lob.st, inLobby = !!(lob.code && st), host = inLobby && st.host === lob.player;
-  $('lCode').placeholder = t('lSearchPh');
-  try { if (!$('lName').value) $('lName').value = localStorage.getItem('arenaName') || ''; } catch (e) {}
-  $('lOut').classList.toggle('hidden', inLobby); $('lIn').classList.toggle('hidden', !inLobby); $('lBtns').classList.toggle('hidden', !inLobby);
-  document.querySelectorAll('#lobbyBar .lhost').forEach(el => el.classList.toggle('hidden', !host));
-  $('lGuest').classList.toggle('hidden', !inLobby || host);
-  if (pyCall) { $('lLan').textContent = inLobby && host ? t('lInvite', {u: inviteLink(st.code)}) : (inLobby ? '' : t('lOnline')); }
-  else $('lLan').textContent = lob.lan ? t('lLan', {u: lob.lan}) : (location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? t('lLocal') : '');
-  if (!inLobby) {
-    listItems($('pacList'), [], null, () => {}); listItems($('ghostList'), [], null, () => {});
-    setHint('hintLobby'); $('dpad').classList.add('hidden'); return;
-  }
-  const S = st.settings;
-  if (pyCall && host) dirAnnounce(false);
-  $('lCodeShow').textContent = st.code;
-  $('lPlayers').textContent = ' ' + t('lPlayers', {p: st.players.map(p => p.name + (p.id === st.host ? ' ★' : '') + (p.id === lob.player ? ' ' + t('lYou') : '')).join(', ')});
-  const people = st.players.map(p => ({value: 'p:' + p.id, label: p.name + (p.id === lob.player ? ' ' + t('lYou') : ''), tag: p.id === st.host ? t('lHostTag') : t('lPlayerTag')}));
-  const agentItems = side => catalogue.agents.filter(a => a.side !== (side === 'pacman' ? 'ghost' : 'pacman')).map(a => ({value: 'a:' + a.name, label: a.label, tag: a.kind === 'house' ? t('tagHouse') : t('tagStudent')}));
-  const pick = side => v => { if (host && !st.running) lobbySet({[side]: v}); };
-  listItems($('pacList'), people.concat(agentItems('pacman')), S.pacman, pick('pacman'));
-  listItems($('ghostList'), people.concat(agentItems('ghost')), S.ghost, pick('ghost'));
-  if (host) {
-    const boards = catalogue.boards.map(b => ({value:b, label:b})).concat([{value:'random', label:t('boardRandom')}]).concat(sel.custom ? [{value:'custom', label:t('boardCustom')}] : []);
-    chips($('lBoardChips'), boards, S.board, v => lobbySet(v === 'custom' ? {board: v, board_text: sel.custom, rules: /[123^v<>~+o]/.test(sel.custom) ? 'sandbox' : S.rules} : {board: v}));
-    chips($('lVarChips'), [{value:'none',label:t('varNone')},{value:'mirror',label:t('varMirror')},{value:'flip',label:t('varFlip')},{value:'rotate',label:t('varRotate')}], S.variant, v => lobbySet({variant: v}));
-    $('lVarG').classList.toggle('hidden', S.board === 'random' || S.board === 'custom');
-    chips($('lStartChips'), [{value:'fixed',label:t('startFixed')},{value:'random',label:t('startRandom')}], S.start, v => lobbySet({start: v}));
-    chips($('lRulesChips'), [{value:'normal',label:t('rulesNormal')},{value:'sandbox',label:t('rulesSand')}], S.rules, v => lobbySet({rules: v}));
-    chips($('lTickChips'), [80, 120, 180, 250].map(n => ({value:n, label:String(n)})), S.tick_ms, v => lobbySet({tick_ms: v}));
-    $('btnLStart').disabled = false; $('btnLStop').disabled = !st.running;
-  } else {
-    $('lSummary').textContent = t('lSummary', {b: S.board === 'random' ? t('boardRandom') : S.board === 'custom' ? t('boardCustom') : S.board,
-                                               r: S.rules === 'sandbox' ? t('rulesSand') : t('rulesNormal'), k: S.tick_ms});
-  }
-  const role = myRole();
-  $('dpad').classList.toggle('hidden', !(st.running && role));
-  if (st.running && role) setHint('hintLobbyPlay', {s: t(role === 'pacman' ? 'sidePac' : 'sideGhost')}, 'hint need');
-  else if (st.running) setHint('hintLobbyWatch');
-  else setHint(host ? 'hintLobbyHost' : 'hintLobbyWait');
-}
 function lobbySend() {
   const d = lob.held.length ? lob.held[lob.held.length - 1] : null;
   if (d === lob.sent || !lob.code) return;
@@ -1702,15 +2365,19 @@ window.addEventListener('blur', () => { lob.held = []; lobbySend(); });
 (() => {
   document.querySelectorAll('#dpad button').forEach(b => {
     const d = b.dataset.d;
-    const down = ev => { ev.preventDefault(); b.classList.add('on'); lob.held = lob.held.filter(x => x !== d).concat([d]); lobbySend(); };
-    const up = ev => { ev.preventDefault(); b.classList.remove('on'); lob.held = lob.held.filter(x => x !== d); lobbySend(); };
+    const side = () => live.humans.pacman ? 'pacman' : 'ghost';
+    const down = ev => { ev.preventDefault(); b.classList.add('on');
+      if (mode === 'lobby') { lob.held = lob.held.filter(x => x !== d).concat([d]); lobbySend(); }
+      else if (isLive() && live.id) { const sd = side(); live.held[sd] = live.held[sd].filter(x => x !== d).concat([d]); } };
+    const up = ev => { ev.preventDefault(); b.classList.remove('on');
+      if (mode === 'lobby') { lob.held = lob.held.filter(x => x !== d); lobbySend(); }
+      else if (isLive()) { const sd = side(); live.held[sd] = live.held[sd].filter(x => x !== d); } };
     b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
   });
 })();
 
 $('agentFile').addEventListener('change', ev => uploadAgent(ev.target.files[0]));
 $('lCode').addEventListener('input', () => lobbyListPoll());
-$('lLan').addEventListener('click', () => { if (pyCall && lob.st && lob.st.host === lob.player && navigator.clipboard) navigator.clipboard.writeText(inviteLink(lob.st.code)).then(() => { $('serverNote').textContent = t('lCopied'); }).catch(() => {}); });
 applyLang();
 init();
 if (lob.code) lobbyPoll();
