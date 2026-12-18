@@ -184,16 +184,23 @@
   #lPlayers { margin-bottom:10px; }
 
   /* ---- the speed slider: drag the runner along a corridor ---- */
-  canvas.rslider { display:block; width:100%; height:64px; cursor:grab; touch-action:none; border:1px solid var(--line-strong); background:var(--floor); image-rendering:pixelated; }
+  canvas.rslider { display:block; width:100%; height:76px; cursor:grab; touch-action:none; border:1px solid var(--line-strong); background:var(--floor); image-rendering:pixelated; }
   canvas.rslider:active { cursor:grabbing; } canvas.rslider:focus { outline:1px solid var(--text); outline-offset:2px; }
   .rends { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; text-transform:uppercase; margin:4px 0 2px; }
   input.vh { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
   input.vh + .small { display:none; }
+  /* ---- pixel icons ---- */
+  i.pxi { display:inline-block; width:20px; height:20px; vertical-align:-4px; margin-right:8px; background-size:100% 100%; image-rendering:pixelated; font-style:normal; }
+  .tabs i.pxi { margin-right:6px; }
+  @media (max-width: 760px) { .tabs i.pxi { width:20px; height:20px; } }
   /* ---- the hover card ---- */
   .pvtip { position:fixed; z-index:40; width:300px; background:var(--card); border:1px solid var(--line-strong); padding:10px; pointer-events:none; }
   .pvtip canvas { width:278px; height:186px; }
   .pvtip .ptl { color:var(--bright); text-transform:uppercase; margin-top:8px; }
   .pvtip .ptd { color:var(--secondary); font-size:13px; line-height:18px; margin-top:2px; }
+  .pvtip.over { border-color:var(--text); box-shadow:0 0 0 9999px rgba(0,0,0,0); }
+  .pvtip.over .ptl { font-size:19.5px; line-height:26px; }
+  .pvtip.over .ptd { font-size:16px; line-height:22px; }
   @media (hover: none) { .opt { -webkit-touch-callout:none; user-select:none; } }
   /* ---- the small window ---- */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
@@ -225,7 +232,7 @@
     .status { gap:6px 18px; }
   }
   header .sub { font-size:13px; }
-  @media (max-width: 1320px) { header .sub { display:none; } }
+  @media (max-width: 1640px) { header .sub { display:none; } }
   header .tabs button { padding:8px 7px; }
   ::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-thumb { background:var(--line-strong); } ::-webkit-scrollbar-track { background:var(--card); }
 </style>
@@ -234,12 +241,12 @@
 <header>
   <h1 data-i18n="title">PACCORE</h1>
   <div class="tabs">
-    <button id="tabLive" class="active" onclick="setMode('live')" data-i18n="tabPlay">Play</button>
-    <button id="tabReplay" onclick="setMode('replay')" data-i18n="tabReplay">Replay</button>
-    <button id="tabSand" onclick="setMode('sand')" data-i18n="tabSand">Sandbox</button>
-    <button id="tabLobby" onclick="setMode('lobby')" data-i18n="tabLobby">Lobby</button>
-    <button id="tabTour" onclick="setMode('tour')" data-i18n="tabTour">Tournament</button>
-    <button id="tabEdit" onclick="setMode('edit')" data-i18n="tabEdit">Editor</button>
+    <button id="tabLive" class="active" onclick="setMode('live')"><i class="pxi" data-icon="play"></i><span data-i18n="tabPlay">Play</span></button>
+    <button id="tabReplay" onclick="setMode('replay')"><i class="pxi" data-icon="replay"></i><span data-i18n="tabReplay">Replay</span></button>
+    <button id="tabSand" onclick="setMode('sand')"><i class="pxi" data-icon="portal"></i><span data-i18n="tabSand">Sandbox</span></button>
+    <button id="tabLobby" onclick="setMode('lobby')"><i class="pxi" data-icon="people"></i><span data-i18n="tabLobby">Lobby</span></button>
+    <button id="tabTour" onclick="setMode('tour')"><i class="pxi" data-icon="cup"></i><span data-i18n="tabTour">Tournament</span></button>
+    <button id="tabEdit" onclick="setMode('edit')"><i class="pxi" data-icon="pencil"></i><span data-i18n="tabEdit">Editor</span></button>
   </div>
   <span class="sub" id="serverNote">connecting…</span>
   <label class="upload" title="agent_*.py"><span data-i18n="uploadAgent">+ your agent .py</span><input type="file" id="agentFile" accept=".py" hidden></label>
@@ -250,42 +257,42 @@
 <details class="panel" id="setPanel" open>
   <summary><span class="ptitle" data-i18n="settings">Settings</span><span class="small" id="setSummary"></span><span class="ptoggle"></span></summary>
   <div class="blocks" id="liveBar">
-    <div class="block"><h3 data-i18n="board">Board</h3><div class="opts" id="boardChips"></div><span class="small" id="boardName"></span></div>
-    <div class="block" id="variantGroup"><h3 data-i18n="variant">Variant</h3><div class="opts" id="variantChips"></div></div>
-    <div class="block"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="startChips"></div><button id="btnReroll" class="wide" onclick="rerollBoard()" data-i18n="reroll">New</button></div>
-    <div class="block"><h3 data-i18n="fog">Fog</h3><div class="opts" id="fogChips"></div></div>
-    <div class="block"><h3 data-i18n="model">Model</h3><div class="opts" id="modelChips"></div></div>
-    <div class="block"><h3 data-i18n="layers">Show</h3><div class="opts" id="layerChips"></div></div>
-    <div class="block"><h3 data-i18n="speed">Speed</h3><canvas class="rslider" data-for="tickMs" tabindex="0"></canvas><div class="rends"><span data-i18n="fast">fast</span><span data-i18n="slow">slow</span></div>
+    <div class="block"><h3><i class="pxi" data-icon="board"></i><span data-i18n="board">Board</span></h3><div class="opts" id="boardChips"></div><span class="small" id="boardName"></span></div>
+    <div class="block" id="variantGroup"><h3><i class="pxi" data-icon="variant"></i><span data-i18n="variant">Variant</span></h3><div class="opts" id="variantChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="start"></i><span data-i18n="startPos">Start cells</span></h3><div class="opts" id="startChips"></div><button id="btnReroll" class="wide" onclick="rerollBoard()" data-i18n="reroll">New</button></div>
+    <div class="block"><h3><i class="pxi" data-icon="fog"></i><span data-i18n="fog">Fog</span></h3><div class="opts" id="fogChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="model"></i><span data-i18n="model">Model</span></h3><div class="opts" id="modelChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="eye"></i><span data-i18n="layers">Show</span></h3><div class="opts" id="layerChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="speed"></i><span data-i18n="speed">Speed</span></h3><canvas class="rslider" data-for="tickMs" tabindex="0"></canvas><div class="rends"><span data-i18n="slow">slow</span><span data-i18n="fast">fast</span></div>
       <input type="range" class="vh" id="tickMs" min="80" max="400" step="10" value="120" oninput="document.getElementById('tickLabel').textContent=this.value">
       <span class="small"><span id="tickLabel">120</span> <span data-i18n="msTick">ms/tick</span></span></div>
   </div>
   <div class="blocks hidden" id="replayBar">
-    <div class="block"><h3 data-i18n="rFiles">Replay files</h3><input type="file" id="fileInput" multiple accept=".json" title="open replay files" data-i18n-title="openFiles"></div>
-    <div class="block"><h3 data-i18n="board">Board</h3><div class="opts" id="rBoardChips"></div></div>
-    <div class="block"><h3 data-i18n="fog">Fog</h3><div class="opts" id="rFogChips"></div></div>
-    <div class="block"><h3 data-i18n="layers">Show</h3><div class="opts" id="rLayerChips"></div></div>
-    <div class="block"><h3 data-i18n="speed">Speed</h3><canvas class="rslider" data-for="rSpeed" tabindex="0"></canvas><div class="rends"><span data-i18n="fast">fast</span><span data-i18n="slow">slow</span></div>
+    <div class="block"><h3><i class="pxi" data-icon="file"></i><span data-i18n="rFiles">Replay files</span></h3><input type="file" id="fileInput" multiple accept=".json" title="open replay files" data-i18n-title="openFiles"></div>
+    <div class="block"><h3><i class="pxi" data-icon="board"></i><span data-i18n="board">Board</span></h3><div class="opts" id="rBoardChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="fog"></i><span data-i18n="fog">Fog</span></h3><div class="opts" id="rFogChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="eye"></i><span data-i18n="layers">Show</span></h3><div class="opts" id="rLayerChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="speed"></i><span data-i18n="speed">Speed</span></h3><canvas class="rslider" data-for="rSpeed" tabindex="0"></canvas><div class="rends"><span data-i18n="slow">slow</span><span data-i18n="fast">fast</span></div>
       <input type="range" class="vh" id="rSpeed" min="60" max="600" step="10" value="160" oninput="document.getElementById('rSpeedLabel').textContent=this.value">
       <span class="small"><span id="rSpeedLabel">160</span> <span data-i18n="msTick">ms/tick</span></span></div>
   </div>
   <div class="blocks hidden" id="lobbyBar">
-    <div class="block lhost hidden" id="lBoardG"><h3 data-i18n="board">Board</h3><div class="opts" id="lBoardChips"></div></div>
-    <div class="block lhost hidden" id="lVarG"><h3 data-i18n="variant">Variant</h3><div class="opts" id="lVarChips"></div></div>
-    <div class="block lhost hidden"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="lStartChips"></div></div>
-    <div class="block lhost hidden"><h3 data-i18n="tRules">Rules</h3><div class="opts" id="lRulesChips"></div></div>
-    <div class="block lhost hidden"><h3 data-i18n="speed">Speed</h3><div class="opts" id="lTickChips"></div></div>
-    <div class="block" id="lGuest"><h3 data-i18n="lSettings">Lobby settings</h3><span class="small" id="lSummary"></span></div>
+    <div class="block lhost hidden" id="lBoardG"><h3><i class="pxi" data-icon="board"></i><span data-i18n="board">Board</span></h3><div class="opts" id="lBoardChips"></div></div>
+    <div class="block lhost hidden" id="lVarG"><h3><i class="pxi" data-icon="variant"></i><span data-i18n="variant">Variant</span></h3><div class="opts" id="lVarChips"></div></div>
+    <div class="block lhost hidden"><h3><i class="pxi" data-icon="start"></i><span data-i18n="startPos">Start cells</span></h3><div class="opts" id="lStartChips"></div></div>
+    <div class="block lhost hidden"><h3><i class="pxi" data-icon="rules"></i><span data-i18n="tRules">Rules</span></h3><div class="opts" id="lRulesChips"></div></div>
+    <div class="block lhost hidden"><h3><i class="pxi" data-icon="speed"></i><span data-i18n="speed">Speed</span></h3><div class="opts" id="lTickChips"></div></div>
+    <div class="block" id="lGuest"><h3><i class="pxi" data-icon="people"></i><span data-i18n="lSettings">Lobby settings</span></h3><span class="small" id="lSummary"></span></div>
   </div>
   <div class="blocks hidden" id="tourBar">
-    <div class="block"><h3 data-i18n="tCount">Games</h3><div class="opts" id="tCountChips"></div></div>
-    <div class="block"><h3 data-i18n="tBoards">Boards</h3><div class="opts" id="tBoardsChips"></div></div>
-    <div class="block"><h3 data-i18n="startPos">Start cells</h3><div class="opts" id="tStartChips"></div></div>
-    <div class="block"><h3 data-i18n="model">Model</h3><div class="opts" id="tModelChips"></div></div>
-    <div class="block"><h3 data-i18n="tRules">Rules</h3><div class="opts" id="tRulesChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="count"></i><span data-i18n="tCount">Games</span></h3><div class="opts" id="tCountChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="board"></i><span data-i18n="tBoards">Boards</span></h3><div class="opts" id="tBoardsChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="start"></i><span data-i18n="startPos">Start cells</span></h3><div class="opts" id="tStartChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="model"></i><span data-i18n="model">Model</span></h3><div class="opts" id="tModelChips"></div></div>
+    <div class="block"><h3><i class="pxi" data-icon="rules"></i><span data-i18n="tRules">Rules</span></h3><div class="opts" id="tRulesChips"></div></div>
   </div>
   <div class="blocks hidden" id="editBar">
-    <div class="block blockwide"><h3 data-i18n="eTool">Tool</h3><div class="opts optsgrid" id="eToolChips"></div></div>
+    <div class="block blockwide"><h3><i class="pxi" data-icon="pencil"></i><span data-i18n="eTool">Tool</span></h3><div class="opts optsgrid" id="eToolChips"></div></div>
   </div>
 </details>
 
@@ -321,7 +328,7 @@
 
     <!-- the lobby, under the board -->
     <div class="card hidden" id="lobbyCard">
-      <h2 data-i18n="tabLobby">Lobby</h2>
+      <h2><i class="pxi" data-icon="people"></i><span data-i18n="tabLobby">Lobby</span></h2>
       <div id="lOut">
         <button class="primary big hidden" id="btnInvited" onclick="lobbyJoin(this.dataset.code)"></button>
         <div class="frow"><label for="lName" data-i18n="lName">Name</label><input type="text" id="lName" maxlength="20"></div>
@@ -329,7 +336,7 @@
           <button class="primary" onclick="lobbyCreate()" data-i18n="lCreate">Create server</button>
         </div>
         <div class="frow"><label for="lCode" data-i18n="lCodeL">Code</label><input type="text" id="lCode" maxlength="20"><button onclick="lobbyJoin()" data-i18n="lJoin">Join</button></div>
-        <h3 data-i18n="lOpenL">Open servers</h3>
+        <h3><i class="pxi" data-icon="people"></i><span data-i18n="lOpenL">Open servers</span></h3>
         <div class="list srvlist" id="lList"></div>
         <div class="small" id="lLan"></div>
       </div>
@@ -990,10 +997,10 @@ setInterval(pvDrawAll, 125);
 // chosen speed, one step of its legs per tick, and eats the dots it passes.
 function rsInput(cv) { return $(cv.dataset.for); }
 function rsSet(cv, clientX) {
-  const inp = rsInput(cv), r = cv.getBoundingClientRect(), pad = 18;
+  const inp = rsInput(cv), r = cv.getBoundingClientRect(), pad = 24;
   const min = +inp.min, max = +inp.max, step = +inp.step || 1;
   const f = Math.max(0, Math.min(1, (clientX - r.left - pad) / (r.width - 2 * pad)));
-  const v = Math.round((min + f * (max - min)) / step) * step;
+  const v = Math.round((max - f * (max - min)) / step) * step;      // right = fewer ms = faster
   if (+inp.value !== v) { inp.value = v; inp.dispatchEvent(new Event('input')); }
   rsDraw(cv, performance.now() / 1000);
 }
@@ -1001,8 +1008,8 @@ function rsDraw(cv, now) {
   const W = cv.clientWidth || 240, H = cv.clientHeight || 64, dpr = Math.min(2, window.devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
-  const inp = rsInput(cv), min = +inp.min, max = +inp.max, v = +inp.value, pad = 18;
-  const f = (v - min) / (max - min), x = pad + f * (W - 2 * pad), cy = H / 2 - 2, band = 26;
+  const inp = rsInput(cv), min = +inp.min, max = +inp.max, v = +inp.value, pad = 24;
+  const f = (max - v) / (max - min), x = pad + f * (W - 2 * pad), cy = 34, band = 38;
   ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#1C1C1C'; ctx.fillRect(0, 0, W, cy - band / 2); ctx.fillRect(0, cy + band / 2, W, H - cy - band / 2);
   ctx.fillStyle = '#3D3D3D'; ctx.fillRect(0, cy - band / 2 - 1, W, 1); ctx.fillRect(0, cy + band / 2, W, 1);
@@ -1011,18 +1018,53 @@ function rsDraw(cv, now) {
     ctx.fillStyle = '#A3A3A3'; ctx.fillRect(Math.round(dx) - 1, Math.round(cy) - 1, 3, 3);
   }
   const ticks = now * 1000 / v;                               // legs move once a tick
-  drawSprite(ctx, x, cy, 30, 'pacman', [0, 1], ticks / 8, 1, true, 'R');
+  drawSprite(ctx, x, cy, 38, 'pacman', [0, 1], ticks / 8, 1, true, 'R');     // the size it has on the board
   ctx.fillStyle = '#E8E8E8'; ctx.font = '13px "WINX Terminal", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   const label = v + ' ' + t('msTick'), lw = ctx.measureText(label).width;
   ctx.fillStyle = '#A3A3A3'; ctx.fillText(label, Math.max(4, Math.min(W - lw - 4, x - lw / 2)), cy + band / 2 + 2);
 }
+// ---- pixel icons (10 x 10, drawn here): '#' light, 'r' red, 'p' violet
+const PX_ICONS = {
+  board:   ['##########','#....#...#','#.##.#.#.#','#.#....#.#','#.#.####.#','#...#....#','###.#.##.#','#...#..#r#','#.###..#.#','##########'],
+  variant: ['..........','...#......','..##......','.########.','..##......','...#..#...','......##..','.########.','......##..','......#...'],
+  start:   ['.#........','.#rrrr....','.#rrrrrr..','.#rrrr....','.#........','.#........','.#........','.#........','###.......','..........'],
+  fog:     ['..........','...###....','..#####...','.#######..','##########','##########','.########.','..........','.#.#.#.#..','..........'],
+  model:   ['....rr....','....rr....','...#..#...','..#....#..','.##....##.','.##....##.','.#.#..#.#.','#...##...#','##..##..##','##..##..##'],
+  eye:     ['..........','...####...','.##....##.','#...##...#','#..#rr#..#','#..#rr#..#','#...##...#','.##....##.','...####...','..........'],
+  speed:   ['.....###..','....###...','...###....','..######..','.....###..','....###...','...###....','..##......','.##.......','..........'],
+  rules:   ['.########.','.#......#.','.#.####.#.','.#......#.','.#.####.#.','.#......#.','.#.##r..#.','.#......#.','.########.','..........'],
+  count:   ['##.##.##..','##.##.##..','..........','##.rr.##..','##.rr.##..','..........','##.##.##..','##.##.##..','..........','..........'],
+  pencil:  ['........rr','.......#rr','......#.#.','.....#.#..','....#.#...','...#.#....','..#.#.....','.##.......','###.......','..........'],
+  file:    ['.######...','.#....##..','.#.....#..','.#.###.#..','.#.....#..','.#.###.#..','.#.....#..','.#######..','..........','..........'],
+  people:  ['..##...rr.','.####.rrrr','.####.rrrr','..##...rr.','..........','.####.rrrr','######rrrr','######rrrr','######rrrr','..........'],
+  play:    ['..........','..#.......','..###.....','..#####...','..#######.','..#####...','..###.....','..#.......','..........','..........'],
+  replay:  ['...####...','..#....#..','.#......##','.#.....###','.#........','.#......#.','.#......#.','..#....#..','...####...','..........'],
+  portal:  ['.########.','.#pppppp#.','.#p####p#.','.#p#..#p#.','.#p#..#p#.','.#p####p#.','.#pppppp#.','.#pppppp#.','.########.','..........'],
+  cup:     ['.########.','##.####.##','#..####..#','.#.####.#.','..######..','....##....','....##....','...####...','..######..','..........'],
+};
+const PX_COL = {'#': '#A3A3A3', 'r': '#E53935', 'p': '#8E3FF0'};
+const pxIconCache = {};
+function pxIcon(name, light) {
+  const k = name + (light ? 'L' : '');
+  if (pxIconCache[k]) return pxIconCache[k];
+  const rows = PX_ICONS[name]; if (!rows) return '';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 10;
+  const ctx = cv.getContext('2d');
+  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '.') return; ctx.fillStyle = ch === '#' && light ? '#E8E8E8' : PX_COL[ch]; ctx.fillRect(c, r, 1, 1); }));
+  return (pxIconCache[k] = cv.toDataURL());
+}
+function pxIcons() {
+  document.querySelectorAll('i.pxi[data-icon]').forEach(el => { el.style.backgroundImage = `url(${pxIcon(el.dataset.icon, el.closest('.tabs'))})`; });
+}
+pxIcons();
+
 document.querySelectorAll('canvas.rslider').forEach(cv => {
   let drag = false;
   cv.addEventListener('pointerdown', ev => { drag = true; cv.setPointerCapture(ev.pointerId); rsSet(cv, ev.clientX); ev.preventDefault(); });
   cv.addEventListener('pointermove', ev => { if (drag) rsSet(cv, ev.clientX); });
   for (const e of ['pointerup', 'pointercancel']) cv.addEventListener(e, () => { drag = false; });
   cv.addEventListener('keydown', ev => {
-    const inp = rsInput(cv), step = +inp.step || 1, d = ev.key === 'ArrowRight' ? step : ev.key === 'ArrowLeft' ? -step : 0;
+    const inp = rsInput(cv), step = +inp.step || 1, d = ev.key === 'ArrowRight' ? -step : ev.key === 'ArrowLeft' ? step : 0;
     if (!d) return; ev.preventDefault(); ev.stopPropagation();
     inp.value = Math.max(+inp.min, Math.min(+inp.max, +inp.value + d)); inp.dispatchEvent(new Event('input'));
   });
@@ -1036,12 +1078,28 @@ function tipShow(opt, x, y) {
   big.dataset.pv = opt.dataset.pv;
   $('pvTipTitle').textContent = (opt.querySelector('.ol') || {}).textContent || '';
   $('pvTipDesc').textContent = opt.dataset.desc || '';
-  box.classList.remove('hidden'); tip.opt = opt;
-  const r = opt.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-  let left = r.right + 10; if (left + w > vw - 8) left = r.left - w - 10; if (left < 8) left = Math.max(8, Math.min(vw - w - 8, (x || r.left) - w / 2));
-  let top = r.top + r.height / 2 - h / 2; top = Math.max(8, Math.min(vh - h - 8, top));
-  if (left === Math.max(8, Math.min(vw - w - 8, (x || r.left) - w / 2)) && r.left - w - 10 < 8) top = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;
-  box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px';
+  tip.opt = opt;
+  const vw = window.innerWidth, vh = window.innerHeight, card = $('boardCard');
+  const br = card && !card.classList.contains('hidden') ? card.getBoundingClientRect() : null;
+  const visTop = br ? Math.max(br.top, 8) : 0, visBot = br ? Math.min(br.bottom, vh - 8) : 0;
+  if (br && br.width > 200 && visBot - visTop >= 260) {
+    // over the game's frame: big, centred on the part of the frame that is on screen
+    const w = Math.max(300, Math.min(br.width - 32, 640, (visBot - visTop - 16 - 130) / .62 + 22));
+    box.style.width = Math.round(w) + 'px'; big.style.width = Math.round(w - 22) + 'px'; big.style.height = Math.round((w - 22) * .62) + 'px';
+    box.classList.remove('hidden'); box.classList.add('over');
+    const h = box.offsetHeight;
+    box.style.left = Math.round(br.left + (br.width - w) / 2) + 'px';
+    box.style.top = Math.round(Math.max(visTop + 8, Math.min(visBot - h - 8, (visTop + visBot) / 2 - h / 2))) + 'px';
+  } else {
+    // no frame on screen: next to the choice
+    box.style.width = ''; big.style.width = ''; big.style.height = '';
+    box.classList.remove('hidden'); box.classList.remove('over');
+    const r = opt.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    let left = r.right + 10; if (left + w > vw - 8) left = r.left - w - 10;
+    let top = r.top + r.height / 2 - h / 2;
+    if (left < 8) { left = Math.max(8, Math.min(vw - w - 8, (x || r.left) - w / 2)); top = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10; }
+    box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(Math.max(8, Math.min(vh - h - 8, top))) + 'px';
+  }
   try { pvDraw(big, performance.now() / 1000); } catch (e) {}
 }
 function tipHide() { $('pvTip').classList.add('hidden'); tip.opt = null; }
@@ -1051,7 +1109,8 @@ document.addEventListener('mouseover', ev => {
   if (opt && opt !== tip.opt) tipShow(opt, ev.clientX, ev.clientY);
   else if (!opt && tip.opt) tipHide();
 });
-document.addEventListener('scroll', () => { if (tip.opt) tipHide(); }, true);
+document.addEventListener('scroll', () => { if (tip.opt) { if (document.body.contains(tip.opt)) tipShow(tip.opt); else tipHide(); } }, true);
+window.addEventListener('resize', () => { if (tip.opt) tipShow(tip.opt); });
 document.addEventListener('pointerdown', ev => {               // a phone: hold a choice to see it
   if (ev.pointerType !== 'touch') return;
   const opt = ev.target.closest && ev.target.closest('.opt'); if (!opt) return;
