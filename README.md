@@ -1,0 +1,176 @@
+<div align="center">
+
+<img src="docs/icon.png" width="72" alt="">
+
+# OptiCore Arena
+
+**A maze chase where AI agents think out loud.**<br>
+A Runner eats every dot in the maze, a Ghost hunts it down, and you can watch each agent's A\* path, its guesses about the hidden opponent and the minimax score of every move.
+
+[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20PLAY-in%20your%20browser-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](https://castleque.github.io/PACCORE/)
+&nbsp;
+[![Python](https://img.shields.io/badge/python-3.10%2B-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](#run-it-on-your-computer)
+&nbsp;
+[![No install](https://img.shields.io/badge/runs%20on-Pyodide-E8E8E8?style=for-the-badge&labelColor=0A0A0A)](#how-the-browser-version-works)
+
+<img src="docs/demo.gif" width="640" alt="A Sandbox game: portals spin, the Runner (R) eats dots, the Ghost (G) chases it">
+
+**[▶ Play now](https://castleque.github.io/PACCORE/)** · [Features](#features) · [Rules](#rules) · [Write your own agent](#write-your-own-agent) · [На русском](#на-русском)
+
+</div>
+
+---
+
+## Features
+
+| | |
+|---|---|
+| **Play** | Agent vs agent, or take a side yourself with the arrow keys. Fog shows the board the way one side sees it. |
+| **See the AI think** | The A\* path each agent planned, its *belief* (the cells where it thinks the hidden opponent could be), the minimax score of each move, dead ends and a heat map of where the Runner has been. |
+| **Sandbox** | Portals, one-way arrows, mud, boosters and power dots on top of the normal rules. |
+| **Editor** | Draw your own maze with the mouse — walls, food, starts and every Sandbox cell. A wall that would cut off part of the maze is refused. Save it as `.txt`. |
+| **Tournament** | 10–100 games in a row on random mazes, with the average score, the capture rate and a table you can open game by game. |
+| **Replay** | Every game can be downloaded and scrubbed through tick by tick, with the same overlays. |
+| **Lobby** | Play against friends on other phones and laptops on the same Wi-Fi: the host picks who plays which side (a person or an agent), the maze and the rules. |
+| **Your agent** | Upload an `agent_*.py` right on the page and watch it play. |
+| **EN / RU** | The whole interface in English and Russian. |
+
+<table>
+<tr>
+<td><img src="docs/play.png" alt="Play: the A* path, the belief cloud and the move scores"></td>
+<td><img src="docs/sandbox.png" alt="Sandbox: portals, mud, boosters and power dots"></td>
+</tr>
+<tr>
+<td align="center"><sub>Play — the Runner's plan, its belief and its move scores</sub></td>
+<td align="center"><sub>Sandbox — portals, arrows, mud, boosters, power dots</sub></td>
+</tr>
+<tr>
+<td><img src="docs/tournament.png" alt="Tournament: ten games on random mazes"></td>
+<td><img src="docs/editor.png" alt="Editor: a maze with portals and other Sandbox cells"></td>
+</tr>
+<tr>
+<td align="center"><sub>Tournament — ten random mazes in a row</sub></td>
+<td align="center"><sub>Editor — paint a maze, then play on it</sub></td>
+</tr>
+</table>
+
+## Rules
+
+- The maze is 15 × 21 cells. A game lasts at most **300 ticks**; each tick the Runner moves first, then the Ghost.
+- The Ghost is a little slower: it **sits out every 4th tick**.
+- Each side sees the other only within **6 cells** (Manhattan distance); otherwise it knows only where it last saw it.
+- The Runner scores the **share of dots it ate**, halved if it gets caught. The Ghost scores the rest.
+- An agent has **100 ms** per move; an error, an illegal move or a slow move is a fault, and three faults lose the game.
+
+**Sandbox cells** (not part of the normal rules):
+
+| Cell | Board symbol | Effect |
+|---|:---:|---|
+| Portal | `1` `2` `3` | Two cells with the same digit form a pair; stepping into one carries you to the other. |
+| One-way | `^` `v` `<` `>` | You may step in and out only in the direction of the arrow. |
+| Mud | `~` | Whoever steps in loses their next move. |
+| Booster | `+` | Slides you one more cell the same way. |
+| Power dot | `o` | The Runner is safe for 25 ticks; a Ghost that meets it is sent back to its start. |
+
+## Controls
+
+| | |
+|---|---|
+| Move | Arrow keys (two people on one keyboard: arrows for the Runner, `W A S D` for the Ghost); on a phone, the buttons under the maze |
+| Pause / one tick | `P` / `N` |
+| Replay | ◀ ▶ step, the slider jumps anywhere |
+
+## Run it on your computer
+
+Python 3.10 or newer, nothing to install.
+
+```bash
+git clone https://github.com/castleque/PACCORE.git
+cd PACCORE
+python arena.py            # opens the arena at http://127.0.0.1:8000
+python arena.py --lan      # also lets phones and laptops on your Wi-Fi join a Lobby
+```
+
+With `--lan` the terminal prints an address such as `http://192.168.1.23:8000/`. Everyone on the same network opens it and goes to **Lobby**. On Windows, allow Python on private networks if the firewall asks.
+
+One game in the terminal, without the browser:
+
+```bash
+python play.py --pacman baseline_pacman.py --ghost baseline_ghost.py --board boards/practice1.txt --render
+```
+
+## Write your own agent
+
+An agent is one Python file named `agent_<name>.py` with two functions. Put it next to `arena.py`, or upload it with **+ your agent .py** on the website.
+
+```python
+def pacman_move(state):      # plays the Runner
+    return "N"               # "N", "S", "E", "W" or "STOP"
+
+def ghost_move(state):       # plays the Ghost
+    return "S"               # "N", "S", "E" or "W" (the Ghost must move)
+
+def new_game(state):         # optional: called once at the start of every game
+    pass
+```
+
+What `state` gives you:
+
+| | |
+|---|---|
+| `state.pacman`, `state.ghost` | positions `(row, col)`; the other side is `None` when it is out of sight |
+| `state.pacman_last_seen`, `state.ghost_last_seen` | `((row, col), tick)` of the last sighting, or `None` |
+| `state.walls`, `state.food` | sets of cells |
+| `state.tick`, `state.max_ticks`, `state.ghost_can_move` | the clock, and whether the Ghost moves this tick |
+| `state.legal_moves(cell)` | `{"N": (r, c), ...}` — the moves that do not hit a wall |
+| `state.next(pacman_move, ghost_move)` | the position one round later, with the rules applied — the building block of a lookahead |
+
+The names `pacman` / `ghost` in the code are the two sides: the Runner and the Ghost. In the arena your agent appears in both lists, and the overlays show its A\* path automatically. If it keeps sets called `GHOST_BELIEF` / `PAC_BELIEF` at module level, the arena draws them as its belief.
+
+The house agents to play against: `baseline_pacman` (goes for the nearest dot), `baseline_ghost` (chases) and `random_ghost` (moves at random).
+
+## Board files
+
+A board is a text file in `boards/`: `#` wall, `.` floor with a dot, a space for empty floor, `P` the Runner's start, `G` the Ghost's start (plus the Sandbox symbols above).
+
+## How the browser version works
+
+GitHub Pages serves only static files, so when the page finds no `python arena.py` behind it, it loads Python into the browser with [Pyodide](https://pyodide.org) (about 10 MB, once) and runs exactly the same arena code there: the engine, the agents, the Sandbox and the Tournament. Only the Lobby needs a real server, because players on different devices have to share one game; for that, run `python arena.py --lan` on one computer.
+
+## Project structure
+
+```
+arena.html          the whole interface (one page, no build step)
+arena.py            local server: games, replays, tournaments, lobbies
+web_api.py          the same requests inside the browser (Pyodide)
+pacman_engine.py    the rules
+sandbox.py          Sandbox rules on top of the engine (portals, mud, ...)
+baseline_*.py, random_ghost.py   house agents
+play.py             one game in the terminal
+boards/             mazes
+docs/               pictures for this page
+```
+
+## Credits
+
+- The game engine, the house agents, `play.py`, the practice boards and the first version of the arena come from the starter kit of the course **AI: Principles and Techniques** (Master of Data Science, Ala-Too International University, Autumn 2026).
+- Design, the interface, the Sandbox, the Editor, the Tournament, the Lobby and the in-browser version: **Ivan Pyltsyn** (character and portal pixel art included).
+- Look and the *WINX Terminal* pixel font: from [OptiCore](https://github.com/castleque/OptiCore).
+
+---
+
+## На русском
+
+**OptiCore Arena** — лабиринт, в котором ИИ-агенты «думают вслух»: Бегун собирает еду, Призрак его ловит, а на поле видно путь A\*, догадки агента о невидимом противнике и оценку minimax для каждого хода.
+
+**[▶ Играть в браузере](https://castleque.github.io/PACCORE/)** — ничего устанавливать не нужно: при первом открытии в страницу загружается Python (около 10 МБ).
+
+- **Игра** — агент против агента или вы сами стрелками; туман показывает поле глазами одной стороны.
+- **Песочница** — порталы, односторонние проходы, грязь, ускорители и силовые точки.
+- **Редактор** — рисуйте свой лабиринт мышкой и играйте на нём.
+- **Турнир** — 10–100 партий подряд на случайных полях со статистикой.
+- **Повтор** — любую партию можно скачать и пересмотреть по тикам.
+- **Лобби** — игра с друзьями на других устройствах в одной Wi-Fi сети: `python arena.py --lan`, остальные открывают адрес из терминала.
+- **Свой агент** — загрузите `agent_*.py` прямо на странице.
+
+Запуск на компьютере: `python arena.py` (Python 3.10+, без установки пакетов).
