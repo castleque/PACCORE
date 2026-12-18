@@ -1623,7 +1623,7 @@ function logEvent(e) {
 // ------------------------------------------------------------------ in-browser mode (Pyodide)
 // On a static host (GitHub Pages) there is no `python arena.py` to answer /api/... — then the
 // page loads Python into the browser and hands every request to the same arena code.
-const SITE = {"pyodide": "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/", "py": ["arena.py", "pacman_engine.py", "sandbox.py", "baseline_pacman.py", "baseline_ghost.py", "random_ghost.py", "play.py", "web_api.py"], "boards": ["practice1.txt", "practice2.txt", "practice3.txt"]};
+const SITE = {"pyodide": "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/", "py": ["arena.py", "pacman_engine.py", "sandbox.py", "baseline_pacman.py", "baseline_ghost.py", "random_ghost.py", "play.py", "agent_pyltsyn.py", "web_api.py"], "boards": ["practice1.txt", "practice2.txt", "practice3.txt"]};
 let py = null, pyCall = null;
 async function bootPython() {
   const base = new URLSearchParams(location.search).get('pyodide') || SITE.pyodide;

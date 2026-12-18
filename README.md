@@ -134,7 +134,7 @@ What `state` gives you:
 
 The names `pacman` / `ghost` in the code are the two sides: the Runner and the Ghost. In the arena your agent appears in both lists, and the overlays show its A\* path automatically. If it keeps sets called `GHOST_BELIEF` / `PAC_BELIEF` at module level, the arena draws them as its belief.
 
-The house agents to play against: `baseline_pacman` (goes for the nearest dot), `baseline_ghost` (chases) and `random_ghost` (moves at random).
+The house agents to play against: `baseline_pacman` (goes for the nearest dot), `baseline_ghost` (chases) and `random_ghost` (moves at random). And `pyltsyn` (`agent_pyltsyn.py`), my agent from the assignment, for both sides: A\* with exact maze distances, minimax with alpha-beta and iterative deepening, dead-end detection, and a belief of where the hidden opponent is.
 
 <a name="board-files"></a>
 <img src="docs/pixel/h_boards.png" width="285" height="45" alt="Board files">
@@ -158,6 +158,7 @@ web_api.py          the same requests inside the browser (Pyodide)
 pacman_engine.py    the rules
 sandbox.py          Sandbox rules on top of the engine (portals, mud, ...)
 baseline_*.py, random_ghost.py   house agents
+agent_pyltsyn.py    my agent (Runner and ghost)
 play.py             one game in the terminal
 boards/             mazes
 docs/               pictures for this page
