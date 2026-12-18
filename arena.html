@@ -131,7 +131,9 @@
   button.big { font-size:19.5px; padding:14px 18px; width:100%; margin-bottom:10px; }
 
   /* ---- the settings panel: fold it away or open it ---- */
-  details.panel { border-bottom:1px solid var(--line); background:var(--bg); }
+  details.panel { border-bottom:1px solid var(--line); background:var(--bg); position:relative; z-index:30; }
+  details.panel > .blocks { position:absolute; left:0; right:0; top:100%; background:rgba(10,10,10,.97); border-bottom:1px solid var(--line-strong);
+                            max-height:calc(100vh - 150px); overflow:auto; padding-top:12px; box-shadow:0 18px 32px rgba(0,0,0,.65); }
   details.panel > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:16px; padding:10px 18px; min-height:52px; user-select:none; }
   details.panel > summary::-webkit-details-marker { display:none; }
   details.panel > summary:hover { background:var(--card); }
@@ -755,9 +757,12 @@ function layerChips(holder, keys) {
 // ---- the panel: open or closed, remembered; it folds itself away on a phone when a game starts
 (() => {
   const p = $('setPanel');
-  let v = null; try { v = localStorage.getItem('arenaPanel'); } catch (e) {}
-  if (v === 'closed' || (v === null && window.innerWidth < 760)) p.open = false;
-  p.addEventListener('toggle', () => { try { localStorage.setItem('arenaPanel', p.open ? 'open' : 'closed'); } catch (e) {} if (p.open) pvDrawAll(true); });
+  p.open = false;                                   // it lies over the board, so the page starts with it folded
+  p.addEventListener('toggle', () => { if (p.open) pvDrawAll(true); else tipHide(); });
+  document.addEventListener('pointerdown', ev => {
+    if (!p.open || p.contains(ev.target) || ev.target.closest('#modal')) return;
+    p.open = false;
+  });
 })();
 function foldPanelOnPhone() { $('setPanel').open = false; }     // a game started: the board comes up to the top
 
@@ -1079,19 +1084,9 @@ function tipShow(opt, x, y) {
   $('pvTipTitle').textContent = (opt.querySelector('.ol') || {}).textContent || '';
   $('pvTipDesc').textContent = opt.dataset.desc || '';
   tip.opt = opt;
-  const vw = window.innerWidth, vh = window.innerHeight, card = $('boardCard');
-  const br = card && !card.classList.contains('hidden') ? card.getBoundingClientRect() : null;
-  const visTop = br ? Math.max(br.top, 8) : 0, visBot = br ? Math.min(br.bottom, vh - 8) : 0;
-  if (br && br.width > 200 && visBot - visTop >= 260) {
-    // over the game's frame: big, centred on the part of the frame that is on screen
-    const w = Math.max(300, Math.min(br.width - 32, 640, (visBot - visTop - 16 - 130) / .62 + 22));
-    box.style.width = Math.round(w) + 'px'; big.style.width = Math.round(w - 22) + 'px'; big.style.height = Math.round((w - 22) * .62) + 'px';
-    box.classList.remove('hidden'); box.classList.add('over');
-    const h = box.offsetHeight;
-    box.style.left = Math.round(br.left + (br.width - w) / 2) + 'px';
-    box.style.top = Math.round(Math.max(visTop + 8, Math.min(visBot - h - 8, (visTop + visBot) / 2 - h / 2))) + 'px';
-  } else {
-    // no frame on screen: next to the choice
+  const vw = window.innerWidth, vh = window.innerHeight;
+  {
+    // next to the choice
     box.style.width = ''; big.style.width = ''; big.style.height = '';
     box.classList.remove('hidden'); box.classList.remove('over');
     const r = opt.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
