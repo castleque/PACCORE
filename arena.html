@@ -233,7 +233,12 @@ const $ = id => document.getElementById(id);
 const I18N = {
   en: {
     pyLoading:'loading Python in your browser…', pyLoadingHint:'First visit: Python (about 10 MB) is loading into this page. Then the arena runs right here, no install.',
-    uploadAgent:'+ your agent .py', agentAdded:'agent “{a}” added', lobbyNeedsServer:'Lobbies need a server: download the project and run  python arena.py --lan  on one computer, then everyone on that Wi-Fi opens its address.',
+    uploadAgent:'+ your agent .py', agentAdded:'agent “{a}” added', lobbyNeedsServer:'',
+    lOnline:'Online lobby: create one and send friends the code or the invite link — they can be anywhere, on a phone or a laptop. The game runs in the host\'s browser, so the host keeps this tab open.',
+    lInvite:'Invite link (click to copy): {u}', lCopied:'link copied', lConnecting:'connecting…',
+    lNetFail:'Could not reach the online lobby service. Check the internet connection and try again.',
+    lNoHost:'No open lobby with the code {c}. Check the code; the host must keep the page open.',
+    lInvited:'You are invited to lobby {c}: type your name and press Join.',
     title:'PACCORE', tabPlay:'Play', tabReplay:'Replay', board:'Board', fog:'Fog', speed:'Speed', msTick:'ms/tick',
     start:'Start', pause:'Pause', resume:'Resume', download:'Download replay', play:'Play', openFiles:'open replay files',
     pacman:'Runner', ghost:'Ghost', tick:'Tick', status:'Status', food:'Food', faults:'Faults R / G',
@@ -256,7 +261,7 @@ const I18N = {
     tabTour:'Tournament', tabEdit:'Editor', tabSand:'Sandbox', tabLobby:'Lobby', lName:'Name', lCreate:'Create lobby', lCodeL:'Code', lJoin:'Join',
     lLeave:'Leave', lLobby:'Lobby', lPlayers:'players: {p}', lHostTag:'host', lPlayerTag:'player', lYou:'(you)', lLan:'on other devices open {u} → Lobby',
     lLocal:'only this computer sees the arena: start it with  python arena.py --lan  to play on other devices',
-    hintLobby:'Create a lobby, or type a friend’s code and Join. Everyone on the same Wi-Fi opens this page.',
+    hintLobby:'Create a lobby, or type a friend’s code and Join.',
     hintLobbyHost:'You are the host: pick who plays Runner (left) and the ghost (right) — a player or an agent — then the board and Start.',
     hintLobbyWait:'Waiting for the host to start. The host picks the roles and the board.',
     hintLobbyPlay:'You play {s}: hold the arrows (or W A S D, or the buttons under the board).', hintLobbyWatch:'You are watching.',
@@ -282,7 +287,12 @@ const I18N = {
   },
   ru: {
     pyLoading:'загрузка Python в браузер…', pyLoadingHint:'Первый запуск: в страницу загружается Python (около 10 МБ). Потом арена работает прямо здесь, без установки.',
-    uploadAgent:'+ свой агент .py', agentAdded:'агент «{a}» добавлен', lobbyNeedsServer:'Лобби нужен сервер: скачайте проект и запустите  python arena.py --lan  на одном компьютере, а остальные в той же Wi-Fi откроют его адрес.',
+    uploadAgent:'+ свой агент .py', agentAdded:'агент «{a}» добавлен', lobbyNeedsServer:'',
+    lOnline:'Онлайн-лобби: создайте его и отправьте друзьям код или ссылку-приглашение — они могут быть где угодно, с телефона или ноутбука. Игра идёт в браузере хоста, поэтому хост не закрывает эту вкладку.',
+    lInvite:'Ссылка-приглашение (нажмите, чтобы скопировать): {u}', lCopied:'ссылка скопирована', lConnecting:'подключение…',
+    lNetFail:'Не удалось связаться с онлайн-сервисом лобби. Проверьте интернет и попробуйте ещё раз.',
+    lNoHost:'Нет открытого лобби с кодом {c}. Проверьте код; хост должен держать страницу открытой.',
+    lInvited:'Вас пригласили в лобби {c}: впишите имя и нажмите «Войти».',
     title:'PACCORE', tabPlay:'Игра', tabReplay:'Повтор', board:'Поле', fog:'Туман', speed:'Скорость', msTick:'мс/тик',
     start:'Старт', pause:'Пауза', resume:'Дальше', download:'Скачать повтор', play:'Играть', openFiles:'открыть файлы повторов',
     pacman:'Бегун', ghost:'Призрак', tick:'Тик', status:'Статус', food:'Еда', faults:'Ошибки R / G',
@@ -305,7 +315,7 @@ const I18N = {
     tabTour:'Турнир', tabEdit:'Редактор', tabSand:'Песочница', tabLobby:'Лобби', lName:'Имя', lCreate:'Создать лобби', lCodeL:'Код', lJoin:'Войти',
     lLeave:'Выйти', lLobby:'Лобби', lPlayers:'игроков: {p}', lHostTag:'хост', lPlayerTag:'игрок', lYou:'(вы)', lLan:'на других устройствах откройте {u} → Лобби',
     lLocal:'арену видит только этот компьютер: запустите  python arena.py --lan,  чтобы играть с других устройств',
-    hintLobby:'Создайте лобби или введите код друга и нажмите «Войти». Все в одной Wi-Fi сети открывают эту страницу.',
+    hintLobby:'Создайте лобби или введите код друга и нажмите «Войти».',
     hintLobbyHost:'Вы хост: выберите, кто играет бегуном (слева) и призраком (справа) — игрок или агент, — затем поле и «Старт».',
     hintLobbyWait:'Ждём, пока хост начнёт. Роли и поле выбирает хост.',
     hintLobbyPlay:'Вы играете за {s}: держите стрелки (или W A S D, или кнопки под полем).', hintLobbyWatch:'Вы смотрите.',
@@ -878,7 +888,83 @@ async function uploadAgent(file) {
   if (isLive() || mode === 'tour') renderLive(); else if (mode === 'lobby') renderLobby();
   $('serverNote').textContent = t('agentAdded', {a: label});
 }
+
+// ------------------------------------------------------------------ online lobby (no server)
+// On the website the host's page runs the lobby's game with its own Python, and the other
+// players' browsers talk to it directly (WebRTC). PeerJS's free public service only
+// introduces them to each other, by the lobby code; the game itself never goes through it.
+const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const PEER_PREFIX = 'paccore-lobby-';
+const net = {peer: null, conn: null, remote: false, pending: new Map(), seq: 0};
+function peerOptions() {        // ?peerhost=&peerport= points at another PeerJS server (for testing)
+  const q = new URLSearchParams(location.search);
+  return q.get('peerhost') ? {host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: '/', secure: q.get('peersecure') === '1'} : {};
+}
+function loadPeerJS() {
+  if (window.Peer) return Promise.resolve();
+  const src = new URLSearchParams(location.search).get('peerjs') || PEERJS;
+  return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('peerjs')); document.head.appendChild(sc); });
+}
+function netClose() {
+  for (const p of net.pending.values()) p.fail(new Error('closed'));
+  net.pending.clear();
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  net.peer = net.conn = null; net.remote = false;
+}
+function peerReady(peer) {
+  return new Promise((ok, fail) => {
+    const tm = setTimeout(() => fail(new Error('timeout')), 15000);
+    peer.on('open', () => { clearTimeout(tm); ok(); });
+    peer.on('error', err => { clearTimeout(tm); fail(err); });
+  });
+}
+async function hostOpen(code) {               // the host: answer the guests' requests with our Python
+  await loadPeerJS(); netClose();
+  const peer = new Peer(PEER_PREFIX + code, peerOptions()); net.peer = peer;
+  peer.on('connection', conn => {
+    conn.on('data', m => {
+      if (!m || m.id == null || typeof m.path !== 'string' || !m.path.startsWith('/api/lobby/')) return;
+      let res;
+      try { res = pyCall(m.method === 'POST' ? 'POST' : 'GET', m.path, typeof m.body === 'string' ? m.body : ''); }
+      catch (e) { res = JSON.stringify({error: String(e)}); }
+      conn.send({id: m.id, res});
+    });
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });   // stay findable
+  await peerReady(peer);
+}
+async function guestConnect(code) {           // a guest: send every lobby request to the host
+  await loadPeerJS(); netClose();
+  const peer = new Peer(undefined, peerOptions()); net.peer = peer;
+  await peerReady(peer);
+  const conn = peer.connect(PEER_PREFIX + code, {reliable: true, serialization: 'json'});
+  await new Promise((ok, fail) => {
+    const tm = setTimeout(() => fail(new Error('no host')), 12000);
+    conn.on('open', () => { clearTimeout(tm); ok(); });
+    conn.on('error', err => { clearTimeout(tm); fail(err); });
+    peer.on('error', err => { clearTimeout(tm); fail(err); });
+  });
+  conn.on('data', m => { const p = m && net.pending.get(m.id); if (p) { net.pending.delete(m.id); p.ok(m.res); } });
+  conn.on('close', () => { netClose(); if (lob.code) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone', {}, 'hint need'); } } });
+  net.conn = conn; net.remote = true;
+}
+function remoteCall(method, path, body) {
+  return new Promise((ok, fail) => {
+    if (!net.conn) return fail(new Error('no host'));
+    const id = ++net.seq; net.pending.set(id, {ok, fail});
+    net.conn.send({id, method, path, body});
+    setTimeout(() => { const p = net.pending.get(id); if (p) { net.pending.delete(id); p.fail(new Error('timeout')); } }, 8000);
+  });
+}
+function inviteLink(code) { return location.origin + location.pathname + '?lobby=' + code; }
+function netAutoJoin() {                       // opened from an invite link: go to the lobby tab
+  const code = (new URLSearchParams(location.search).get('lobby') || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (!code) return;
+  setMode('lobby'); $('lCode').value = code; setHint('lInvited', {c: code}, 'hint need');
+}
 async function api(path, body) {
+  if (pyCall && net.remote && path.startsWith('/api/lobby/') && !path.startsWith('/api/lobby/list'))
+    return JSON.parse(await remoteCall(body ? 'POST' : 'GET', path, body ? JSON.stringify(body) : ''));
   if (pyCall) return JSON.parse(pyCall(body ? 'POST' : 'GET', path, body ? JSON.stringify(body) : ''));
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
   return r.json();
@@ -895,7 +981,7 @@ async function init() {
     previewBoard();
     loadServerReplays();
   } catch (e) {
-    if (!pyCall) { try { await bootPython(); return init(); } catch (err) { console.error(err); } }
+    if (!pyCall) { try { await bootPython(); await init(); netAutoJoin(); return; } catch (err) { console.error(err); } }
     server = false;
     noteState = {key:'offline'}; $('serverNote').textContent = t('offline');
     $('tabLive').disabled = true;
@@ -1350,7 +1436,7 @@ function edPlay() {
 
 // ------------------------------------------------------------------ lobby (several devices)
 let lob = {code:null, player:null, st:null, timer:null, boardSeq:-1, since:0, lan:null, held:[], sent:null, listTimer:null, lastTick:null};
-try { const L = JSON.parse(localStorage.getItem('arenaLobby') || 'null'); if (L) { lob.code = L.code; lob.player = L.player; } } catch (e) {}
+try { const L = JSON.parse(localStorage.getItem('arenaLobby') || 'null'); if (L && location.protocol === 'http:' ) { lob.code = L.code; lob.player = L.player; } } catch (e) {}
 function lobbySave() { try { localStorage.setItem('arenaLobby', JSON.stringify(lob.code ? {code: lob.code, player: lob.player} : null)); } catch (e) {} }
 function lobbyName() {
   let n = ($('lName').value || '').trim();
@@ -1358,9 +1444,25 @@ function lobbyName() {
   try { localStorage.setItem('arenaName', n); } catch (e) {}
   return n;
 }
-async function lobbyCreate() { const r = await api('/api/lobby/create', {name: lobbyName()}); if (r.code) { lob.code = r.code; lob.player = r.player; lobbyEnter(); } }
+async function lobbyCreate() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await api('/api/lobby/create', {name: lobbyName()}); if (!r.code) return;
+    if (pyCall) {
+      setHint('lConnecting');
+      try { await hostOpen(r.code); }
+      catch (e) { await api('/api/lobby/leave', {code: r.code, player: r.player}).catch(() => {}); netClose();
+        if (e && e.type === 'unavailable-id') continue;          // that code is taken online: try another
+        setHint('lNetFail', {}, 'hint need'); return; }
+    }
+    lob.code = r.code; lob.player = r.player; lobbyEnter(); return;
+  }
+}
 async function lobbyJoin(code) {
   code = (code || $('lCode').value || '').trim().toUpperCase(); if (!code) return;
+  if (pyCall) {
+    setHint('lConnecting');
+    try { await guestConnect(code); } catch (e) { netClose(); $('lPlayers').textContent = ''; setHint(e && e.type === 'network' || e && e.message === 'peerjs' ? 'lNetFail' : 'lNoHost', {c: code}, 'hint need'); return; }
+  }
   const r = await api('/api/lobby/join', {code, name: lobbyName()});
   if (r.code) { lob.code = r.code; lob.player = r.player; lobbyEnter(); } else { $('lPlayers').textContent = r.error || ''; }
 }
@@ -1368,6 +1470,7 @@ function lobbyEnter() { lob.boardSeq = -1; lob.since = 0; lob.st = null; lobbySa
 async function lobbyLeave() {
   if (lob.code) await api('/api/lobby/leave', {code: lob.code, player: lob.player}).catch(() => {});
   lob.code = lob.player = lob.st = null; lobbySave(); if (lob.timer) clearTimeout(lob.timer);
+  if (pyCall) netClose();
   view = null; board = null; draw(); renderLobby(); lobbyListPoll();
 }
 async function lobbyAct(action) { if (lob.code) await api('/api/lobby/' + action, {code: lob.code, player: lob.player}); }
@@ -1378,7 +1481,7 @@ async function lobbyPoll() {
   if (!lob.code) return;
   try {
     const st = await api(`/api/lobby/state?code=${lob.code}&player=${lob.player}&board_seq=${lob.boardSeq}&since=${lob.since}`);
-    if (st.gone || (st.in === false)) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { setHint('lGone'); renderLobby(); } return; }
+    if (st.gone || (st.in === false)) { lob.code = lob.player = lob.st = null; lobbySave(); if (mode === 'lobby') { renderLobby(); setHint('lGone'); } return; }
     const first = !lob.st || lob.st.board_seq !== st.board_seq;
     lob.st = st;
     if (mode === 'lobby') {
@@ -1417,8 +1520,8 @@ function renderLobby() {
   $('lOut').classList.toggle('hidden', inLobby); $('lIn').classList.toggle('hidden', !inLobby); $('lBtns').classList.toggle('hidden', !inLobby);
   document.querySelectorAll('#lobbyBar .lhost').forEach(el => el.classList.toggle('hidden', !host));
   $('lGuest').classList.toggle('hidden', !inLobby || host);
-  $('lLan').textContent = lob.lan ? t('lLan', {u: lob.lan}) : (location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? t('lLocal') : '');
-  if (pyCall) { $('lOut').classList.add('hidden'); $('lLan').textContent = ''; setHint('lobbyNeedsServer'); listItems($('pacList'), [], null, () => {}); listItems($('ghostList'), [], null, () => {}); return; }
+  if (pyCall) { $('lLan').textContent = inLobby && host ? t('lInvite', {u: inviteLink(st.code)}) : (inLobby ? '' : t('lOnline')); }
+  else $('lLan').textContent = lob.lan ? t('lLan', {u: lob.lan}) : (location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? t('lLocal') : '');
   if (!inLobby) {
     listItems($('pacList'), [], null, () => {}); listItems($('ghostList'), [], null, () => {});
     setHint('hintLobby'); $('dpad').classList.add('hidden'); return;
@@ -1477,6 +1580,7 @@ window.addEventListener('blur', () => { lob.held = []; lobbySend(); });
 })();
 
 $('agentFile').addEventListener('change', ev => uploadAgent(ev.target.files[0]));
+$('lLan').addEventListener('click', () => { if (pyCall && lob.st && lob.st.host === lob.player && navigator.clipboard) navigator.clipboard.writeText(inviteLink(lob.st.code)).then(() => { $('serverNote').textContent = t('lCopied'); }).catch(() => {}); });
 applyLang();
 init();
 if (lob.code) lobbyPoll();

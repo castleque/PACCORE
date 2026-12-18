@@ -327,6 +327,7 @@ class Lobby:
         self.inputs = {"pacman": None, "ghost": None}
         self.game, self.game_id, self.board_seq = None, None, 0
         self.running, self.thread, self.lock = False, None, threading.Lock()
+        self.sync, self.next_at = False, 0.0     # sync: no threads (Python in a browser)
         self.roles = {}
 
     def touch(self, pid):
@@ -364,21 +365,45 @@ def human_turn(game, side, move):
     return event
 
 
+def lobby_tick(arena, lob):
+    """One tick of the lobby's game: Pac-Man's turn, then the ghost's."""
+    game = lob.game
+    for _ in range(2):
+        if game.done:
+            break
+        with arena.lock:
+            side = game.turn_side
+            if game.needs_human_move():
+                human_turn(game, side, lob.inputs.get(side))
+            else:
+                game.turn()
+
+
+def lobby_advance(arena, lob):
+    """Without threads (Python in a browser) the game moves on whenever someone asks for the
+    lobby's state: as many ticks as the clock says are due, at most a few at a time."""
+    if not (lob.sync and lob.running and lob.game is not None):
+        return
+    step = lob.settings["tick_ms"] / 1000.0
+    now = time.perf_counter()
+    n = 0
+    while lob.running and not lob.game.done and now >= lob.next_at and n < 3:
+        lobby_tick(arena, lob)
+        lob.next_at += step
+        n += 1
+    if now > lob.next_at + step:
+        lob.next_at = now + step            # fell far behind: do not race to catch up
+    if lob.game.done:
+        lob.running = False
+
+
 def lobby_loop(arena, lob):
     """Play the lobby's game in real time until it ends or the host stops it."""
     game = lob.game
     try:
         while lob.running and not game.done:
             t0 = time.perf_counter()
-            for _ in range(2):                                 # Pac-Man's turn, then the ghost's
-                if game.done:
-                    break
-                with arena.lock:
-                    side = game.turn_side
-                    if game.needs_human_move():
-                        human_turn(game, side, lob.inputs.get(side))
-                    else:
-                        game.turn()
+            lobby_tick(arena, lob)
             time.sleep(max(0.0, lob.settings["tick_ms"] / 1000.0 - (time.perf_counter() - t0)))
     except Exception:  # noqa: BLE001
         traceback.print_exc()
@@ -420,13 +445,18 @@ def lobby_start(arena, lob):
     lob.board_seq += 1
     lob.inputs = {"pacman": None, "ghost": None}
     lob.running = True
-    lob.thread = threading.Thread(target=lobby_loop, args=(arena, lob), daemon=True)
-    lob.thread.start()
+    try:
+        lob.thread = threading.Thread(target=lobby_loop, args=(arena, lob), daemon=True)
+        lob.thread.start()
+        lob.sync = False
+    except RuntimeError:                    # no threads here: lobby_state plays the ticks
+        lob.thread, lob.sync, lob.next_at = None, True, time.perf_counter()
 
 
 def lobby_state(arena, lob, pid, board_seq, since):
     lob.touch(pid)
     lob.prune()
+    lobby_advance(arena, lob)
     out = {"code": lob.code, "host": lob.host, "me": pid, "in": pid in lob.players,
            "players": [{"id": k, "name": v["name"]} for k, v in lob.players.items()],
            "settings": {k: v for k, v in lob.settings.items() if k != "board_text"},
